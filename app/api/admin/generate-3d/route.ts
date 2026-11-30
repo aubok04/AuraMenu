@@ -232,6 +232,18 @@ export async function POST(req: Request) {
           ar_scale: calculatedScale,
         });
       }
+      // Fallback: save locally into public/models/ if Cloudinary is unavailable
+      const localModelsDir = path.join(process.cwd(), "public", "models");
+      if (!fs.existsSync(localModelsDir)) {
+        fs.mkdirSync(localModelsDir, { recursive: true });
+      }
+      fs.writeFileSync(path.join(localModelsDir, outFileName), fileBuf);
+      return NextResponse.json({
+        success: true,
+        model_url: `/models/${outFileName}`,
+        filename: outFileName,
+        ar_scale: calculatedScale,
+      });
     }
 
     return NextResponse.json(

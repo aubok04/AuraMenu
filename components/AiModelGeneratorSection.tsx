@@ -317,7 +317,7 @@ export function AiModelGeneratorSection({ triggerToast }: AiModelGeneratorSectio
   const handleEditDish = (dish: Dish) => {
     setDishId(dish.id);
     setDishName(dish.name);
-    setDishPrice(dish.price.replace("â‚¹", ""));
+    setDishPrice(dish.price.replace(/\s*MAD$/i, "").replace(String.fromCharCode(0x20B9), ""));
     setDishDescription(dish.description);
     setDishPrepTime(dish.prepTime || "15 min");
     setDishCalories(dish.calories || "500 kcal");
@@ -523,7 +523,7 @@ export function AiModelGeneratorSection({ triggerToast }: AiModelGeneratorSectio
 
                   <div>
                     <label className="block text-xs font-semibold text-zinc-300 mb-1.5">
-                      Price (â‚¹) *
+                      Price (MAD) *
                     </label>
                     <div className="relative">
                       <input
@@ -532,9 +532,9 @@ export function AiModelGeneratorSection({ triggerToast }: AiModelGeneratorSectio
                         value={dishPrice}
                         onChange={(e) => setDishPrice(e.target.value)}
                         required
-                        className="w-full rounded-xl border border-zinc-800 bg-zinc-950 pl-8 pr-3.5 py-2.5 text-xs text-white placeholder:text-zinc-500 focus:outline-none focus:border-zinc-600 focus:ring-1 focus:ring-zinc-400 transition-colors font-mono"
+                        className="w-full rounded-xl border border-zinc-800 bg-zinc-950 pl-11 pr-3.5 py-2.5 text-xs text-white placeholder:text-zinc-500 focus:outline-none focus:border-zinc-600 focus:ring-1 focus:ring-zinc-400 transition-colors font-mono"
                       />
-                      <IndianRupee className="absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-zinc-500" />
+                      <span className="absolute left-2.5 top-1/2 -translate-y-1/2 text-[10px] font-bold text-zinc-400">MAD</span>
                     </div>
                   </div>
                 </div>
@@ -545,7 +545,7 @@ export function AiModelGeneratorSection({ triggerToast }: AiModelGeneratorSectio
                   </label>
                   <textarea
                     rows={3}
-                    placeholder="Describe the flavors, ingredients, spices, and preparationâ€¦"
+                    placeholder="Describe the flavors, ingredients, spices, and preparation..."
                     value={dishDescription}
                     onChange={(e) => setDishDescription(e.target.value)}
                     required
