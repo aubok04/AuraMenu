@@ -111,7 +111,7 @@ export function getTargetPhysicalFootprint(name: string = "", tags: string[] = [
     lowerName.includes("noodle") ||
     lowerName.includes("ramen") ||
     lowerName.includes("sushi") ||
-    lowerTags.includes("indian") ||
+    lowerTags.includes("moroccan") ||
     lowerTags.includes("italian") ||
     lowerTags.includes("japanese")
   ) {

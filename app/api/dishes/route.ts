@@ -92,7 +92,7 @@ export async function POST(req: Request) {
       model,
       poster,
       description,
-      price: price.startsWith("â‚¹") ? price : `â‚¹${price}`,
+      price: /MAD$/i.test(price.trim()) ? price.trim() : `${price.trim()} MAD`,
       prepTime: prepTime || "15 min",
       calories: calories ? (calories.toLowerCase().includes("kcal") ? calories : `${calories} kcal`) : "500 kcal",
       badge: badge || "Chef Special",

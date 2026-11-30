@@ -21,7 +21,6 @@ import {
   Tag,
   Trash2,
   Edit3,
-  IndianRupee,
   Layers,
 } from "lucide-react";
 import { DishCardSkeleton } from "./DishCardSkeleton";
@@ -603,7 +602,7 @@ export function AiModelGeneratorSection({ triggerToast }: AiModelGeneratorSectio
                     onChange={(e) => setSelectedTag(e.target.value)}
                     className="w-full rounded-xl border border-zinc-800 bg-zinc-950 px-3.5 py-2.5 text-xs text-white focus:outline-none focus:border-zinc-600 focus:ring-1 focus:ring-zinc-400"
                   >
-                    <option value="indian">Indian</option>
+                    <option value="moroccan">Moroccan</option>
                     <option value="italian">Italian</option>
                     <option value="japanese">Japanese</option>
                     <option value="signature">Signature</option>

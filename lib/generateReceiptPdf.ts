@@ -155,7 +155,7 @@ export function generateAndDownloadReceiptPdf(data: ReceiptData) {
   doc.text("Payment Mode:", 6, y + 6);
   doc.setFont("helvetica", "bold");
   doc.setTextColor(255, 255, 255);
-  doc.text(data.paymentMethod === "upi" ? "INSTANT UPI" : "CASH ON DELIVERY", 32, y + 6);
+  doc.text(data.paymentMethod === "upi" ? "DIGITAL PAY (MAD)" : "CASH ON DELIVERY", 32, y + 6);
 
   doc.setFont("helvetica", "normal");
   doc.setTextColor(161, 161, 170);
@@ -186,9 +186,10 @@ export function generateAndDownloadReceiptPdf(data: ReceiptData) {
   doc.text(`Use Token ${token} to add more dishes to Table ${data.tableNumber}`, 40, y, { align: "center" });
   doc.text(`within your ${duration}-minute table reservation window.`, 40, y + 4, { align: "center" });
 
-  doc.text("â˜… Thank you for dining with AR Restaurant! â˜…", 40, y + 10, { align: "center" });
+  doc.text("Thank you for dining with AuraMenu Maroc!", 40, y + 9, { align: "center" });
+  doc.text("Crafted in Morocco by Ayoub & Nawfal", 40, y + 13, { align: "center" });
 
   // Trigger Automatic Download
-  const filename = `AR_Restaurant_Receipt_Table_${data.tableNumber.replace(/[^a-zA-Z0-9]/g, "_")}_${token}.pdf`;
+  const filename = `AuraMenu_Maroc_Receipt_Table_${data.tableNumber.replace(/[^a-zA-Z0-9]/g, "_")}_${token}.pdf`;
   doc.save(filename);
 }

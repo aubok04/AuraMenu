@@ -67,6 +67,9 @@ export function HomePageClient() {
         <div className="space-y-10 animate-in fade-in duration-300">
           {/* Hero Section */}
           <div className="text-center max-w-3xl mx-auto space-y-4 pt-4 sm:pt-8">
+            <div className="inline-flex items-center gap-2 rounded-full border border-amber-500/25 bg-amber-500/10 px-3.5 py-1 text-[11px] font-semibold tracking-wide text-amber-300">
+              <span>Authentic Moroccan Hospitality &bull; Interactive 3D &amp; AR</span>
+            </div>
             <h1 className="text-3xl sm:text-5xl font-black tracking-tight text-white leading-tight">
               Explore Our Culinary Dishes in{" "}
               <span className="text-zinc-300 underline decoration-zinc-700 underline-offset-8">

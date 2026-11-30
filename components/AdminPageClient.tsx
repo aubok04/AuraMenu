@@ -16,7 +16,7 @@ import {
   RefreshCw,
   Trash2,
   ShoppingBag,
-  IndianRupee,
+  Banknote,
   AlertCircle,
   ChefHat,
   Sparkles,
@@ -491,11 +491,11 @@ export function AdminPageClient() {
                     Total Revenue
                   </span>
                   <span className="text-2xl sm:text-3xl font-extrabold text-white font-mono">
-                    â‚¹{totalRevenue}
+                    {totalRevenue} MAD
                   </span>
                 </div>
                 <div className="p-3 rounded-xl bg-zinc-800 border border-zinc-700">
-                  <IndianRupee className="h-6 w-6 text-zinc-300" />
+                  <Banknote className="h-6 w-6 text-zinc-300" />
                 </div>
               </div>
             </div>

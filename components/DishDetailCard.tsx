@@ -4,7 +4,7 @@ import React from "react";
 import { Dish } from "@/lib/dishes";
 import { Badge } from "./ui/badge";
 import { Button } from "./ui/button";
-import { Box, RotateCcw, Maximize2, Flame, Clock, IndianRupee, UtensilsCrossed } from "lucide-react";
+import { Box, RotateCcw, Maximize2, Flame, Clock, Banknote, UtensilsCrossed } from "lucide-react";
 
 interface DishDetailCardProps {
   dish: Dish;
@@ -49,8 +49,8 @@ export function DishDetailCard({
       <div className="grid grid-cols-3 gap-3 sm:gap-4">
         <div className="rounded-xl border border-zinc-800/80 bg-zinc-900/60 p-3 sm:p-4 flex flex-col items-start justify-center">
           <div className="flex items-center gap-1.5 text-xs text-zinc-400 font-medium mb-1">
-            <IndianRupee className="h-3.5 w-3.5 text-zinc-400" />
-            <span>Price</span>
+            <Banknote className="h-3.5 w-3.5 text-amber-400" />
+            <span>Price (MAD)</span>
           </div>
           <span className="text-base sm:text-xl font-bold text-white">
             {dish.price}

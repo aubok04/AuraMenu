@@ -22,7 +22,7 @@ export const DISH_LIST: Dish[] = [];
 
 export const CATEGORIES = [
   { id: "all", label: "All Items" },
-  { id: "indian", label: "Indian" },
+  { id: "moroccan", label: "Moroccan" },
   { id: "italian", label: "Italian" },
   { id: "japanese", label: "Japanese" },
   { id: "signature", label: "Signature" },

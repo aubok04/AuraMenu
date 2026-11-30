@@ -121,7 +121,7 @@ export function OrderModal({ isOpen, dish, onClose, onSuccess }: OrderModalProps
         body: JSON.stringify({
           dish_id: dish.id,
           dish_name: dish.name,
-          price: `â‚¹${totalPrice}`,
+          price: `${totalPrice} MAD`,
           quantity,
           table_number: trimmedTable,
           notes: notes.trim(),
@@ -449,9 +449,7 @@ export function OrderModal({ isOpen, dish, onClose, onSuccess }: OrderModalProps
               <span className="text-[10px] text-zinc-400 uppercase font-bold tracking-wider block">
                 Total Amount
               </span>
-              <span className="text-lg sm:text-xl font-extrabold text-white font-mono">
-                â‚¹{totalPrice}
-              </span>
+              <span className="text-lg sm:text-xl font-extrabold text-white font-mono">{totalPrice} MAD</span>
             </div>
 
             <Button

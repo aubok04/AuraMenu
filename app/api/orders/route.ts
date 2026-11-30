@@ -107,7 +107,7 @@ export async function POST(req: Request) {
     const newDoc = await OrderModel.create({
       dish_id: dish_id || "custom",
       dish_name,
-      price: price || "â‚¹0",
+      price: price || "0 MAD",
       quantity: quantity || 1,
       table_number: tableTrimmed,
       notes: notes || "",

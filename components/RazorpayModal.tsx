@@ -93,9 +93,7 @@ export function RazorpayModal({
             <span className="text-[10px] text-zinc-400 uppercase font-semibold block">
               Total Price
             </span>
-            <span className="text-xl font-black text-white font-mono">
-              â‚¹{amount}
-            </span>
+            <span className="text-xl font-black text-white font-mono">{amount} MAD</span>
           </div>
         </div>
 
@@ -233,7 +231,7 @@ export function RazorpayModal({
                     Scan with Google Pay, PhonePe, Paytm or BHIM
                   </p>
                   <p className="text-[11px] text-zinc-500">
-                    Point your camera or any UPI app to pay â‚¹{amount}
+                    Scan QR or confirm digital payment of {amount} MAD
                   </p>
                 </div>
               </div>
@@ -271,7 +269,7 @@ export function RazorpayModal({
                 className="w-full py-6 rounded-xl bg-white hover:bg-zinc-200 text-zinc-950 font-extrabold text-sm shadow-xl gap-2"
               >
                 <Sparkles className="h-4 w-4 text-zinc-950" />
-                <span>Simulate Successful Payment (â‚¹{amount})</span>
+                <span>Simulate Successful Payment ({amount} MAD)</span>
                 <ArrowRight className="h-4 w-4 text-zinc-950 ml-auto" />
               </Button>
 

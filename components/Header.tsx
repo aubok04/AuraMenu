@@ -34,7 +34,7 @@ export function Header({ onHomeClick }: HeaderProps) {
           </div>
           <div className="flex flex-col">
             <span className="font-extrabold text-base tracking-tight text-white flex items-center gap-1.5">
-              AR <span className="text-zinc-400 font-normal">Menu</span>
+              Aura<span className="text-zinc-300 font-normal">Menu</span> <span className="ml-1 rounded-md border border-amber-500/30 bg-amber-500/10 px-1.5 py-0.5 text-[10px] font-bold tracking-widest text-amber-400">MAROC</span>
             </span>
           </div>
         </button>

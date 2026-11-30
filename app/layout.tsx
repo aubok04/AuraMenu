@@ -7,19 +7,19 @@ export const viewport = {
 };
 
 export const metadata: Metadata = {
-  title: "AR Restaurant Menu — View Our Dishes in 3D",
+  title: "AuraMenu Maroc Menu — View Our Dishes in 3D",
   description:
     "Experience our dishes in Augmented Reality. Scan, view, and explore menu items in 3D right on your dining table.",
   keywords: [
-    "AR menu",
+    "AuraMenu Maroc",
     "augmented reality restaurant",
     "3D food",
     "restaurant menu",
     "view in AR",
   ],
-  authors: [{ name: "AR Restaurant" }],
+  authors: [{ name: "AuraMenu Maroc" }],
   openGraph: {
-    title: "AR Restaurant Menu — View Our Dishes in 3D",
+    title: "AuraMenu Maroc Menu — View Our Dishes in 3D",
     description:
       "Experience our dishes in Augmented Reality. See it on your table before you order.",
     type: "website",
@@ -39,7 +39,7 @@ export default function RootLayout({
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "Restaurant",
-    name: "AR Restaurant",
+    name: "AuraMenu Maroc",
     servesCuisine: "International",
     description: "Experience our dishes in Augmented Reality.",
   };
