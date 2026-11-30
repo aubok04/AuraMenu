@@ -31,6 +31,7 @@ interface OrderModalProps {
 export function OrderModal({ isOpen, dish, onClose, onSuccess }: OrderModalProps) {
   const [tableNumber, setTableNumber] = useState("");
   const [quantity, setQuantity] = useState(1);
+  const [splitCount, setSplitCount] = useState<number>(1);
   const [notes, setNotes] = useState("");
   const [paymentMethod, setPaymentMethod] = useState<"upi" | "cash">("upi");
   const [lockDuration, setLockDuration] = useState<number>(30);
@@ -101,6 +102,7 @@ export function OrderModal({ isOpen, dish, onClose, onSuccess }: OrderModalProps
   // Calculate price total numeric string
   const basePriceNum = parseInt(dish.price.replace(/[^0-9]/g, ""), 10) || 0;
   const totalPrice = basePriceNum * quantity;
+  const perPersonShare = Math.ceil(totalPrice / Math.max(1, splitCount));
 
   // Execute Order Submission to Backend & Auto Download Receipt PDF
   const executeOrderSubmission = async (
@@ -389,8 +391,7 @@ export function OrderModal({ isOpen, dish, onClose, onSuccess }: OrderModalProps
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-1.5 px-2 py-0.5 rounded bg-zinc-950 border border-zinc-800">
                     <span className="text-xs font-black tracking-widest text-white">
-                      UPI
-                    </span>
+                      CMI </span>
                     <span className="h-1.5 w-1.5 rounded-full bg-zinc-400 animate-pulse" />
                   </div>
                   {paymentMethod === "upi" && (
@@ -444,6 +445,50 @@ export function OrderModal({ isOpen, dish, onClose, onSuccess }: OrderModalProps
           </div>
 
           {/* Total & Submit Button */}
+              {/* Split Table Bill Calculator */}
+              <div className="rounded-xl border border-amber-500/25 bg-amber-500/[0.06] p-3.5 space-y-2.5">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <span className="text-xs font-extrabold text-amber-300 block">
+                      Split Table Bill
+                    </span>
+                    <span className="text-[11px] text-zinc-400">
+                      Divide the total equally across guests at your table
+                    </span>
+                  </div>
+                  <div className="flex items-center gap-1.5">
+                    <button
+                      type="button"
+                      onClick={() => setSplitCount((c) => Math.max(1, c - 1))}
+                      className="h-7 w-7 rounded-lg border border-zinc-700 bg-zinc-900 text-white font-bold text-xs hover:bg-zinc-800"
+                    >
+                      -
+                    </button>
+                    <span className="w-16 text-center text-xs font-mono font-bold text-white">
+                      {splitCount} {splitCount === 1 ? "guest" : "guests"}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => setSplitCount((c) => Math.min(12, c + 1))}
+                      className="h-7 w-7 rounded-lg border border-zinc-700 bg-zinc-900 text-white font-bold text-xs hover:bg-zinc-800"
+                    >
+                      +
+                    </button>
+                  </div>
+                </div>
+                {splitCount > 1 && (
+                  <div className="flex items-center justify-between pt-1.5 border-t border-amber-500/20 text-xs">
+                    <span className="text-zinc-300 font-medium">
+                      Share per person ({splitCount} guests):
+                    </span>
+                    <span className="font-mono font-extrabold text-amber-300">
+                      {perPersonShare} MAD / person
+                    </span>
+                  </div>
+                )}
+              </div>
+
+
           <div className="pt-3 border-t border-zinc-800 flex items-center justify-between gap-4">
             <div>
               <span className="text-[10px] text-zinc-400 uppercase font-bold tracking-wider block">
