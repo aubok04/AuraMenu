@@ -1,4 +1,4 @@
-#!/usr/bin/env python3
+﻿#!/usr/bin/env python3
 """
 Image -> 3D GLB using the TRELLIS Hugging Face Space
 (https://huggingface.co/spaces/trellis-community/TRELLIS)
@@ -71,12 +71,12 @@ def generate_glb(
         seed = random.randint(0, MAX_SEED)
 
     print(f"Connecting to {SPACE_ID} ...")
-    client = Client(SPACE_ID, token=hf_token, timeout=600.0)
+    client = Client(SPACE_ID, token=hf_token, httpx_kwargs={"timeout": 600.0})
 
     # The Space creates a per-session temp folder via `demo.load(start_session)`,
     # which normally fires when a browser loads the page. Pure API access via
     # gradio_client never triggers that "page load" event on its own, so the
-    # server-side temp folder for this session_hash is never created — and
+    # server-side temp folder for this session_hash is never created â€” and
     # generate_and_extract_glb then fails with a bare FileNotFoundError trying
     # to write sample.mp4/sample.glb into it. Fire it explicitly first.
     try:
