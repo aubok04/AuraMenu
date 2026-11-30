@@ -148,6 +148,7 @@ export function DishPageClient({ id }: DishPageClientProps) {
               />
           </div>
         </div>
+              </div>
       </main>
 
       <Footer />
