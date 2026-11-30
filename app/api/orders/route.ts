@@ -1,4 +1,4 @@
-import { NextResponse } from "next/server";
+﻿import { NextResponse } from "next/server";
 import {
   connectToDatabase,
   OrderModel,
@@ -107,7 +107,7 @@ export async function POST(req: Request) {
     const newDoc = await OrderModel.create({
       dish_id: dish_id || "custom",
       dish_name,
-      price: price || "₹0",
+      price: price || "â‚¹0",
       quantity: quantity || 1,
       table_number: tableTrimmed,
       notes: notes || "",

@@ -1,4 +1,4 @@
-import mongoose from "mongoose";
+﻿import mongoose from "mongoose";
 
 export interface Order {
   id: string;
@@ -131,7 +131,7 @@ export const INITIAL_SEED_DISHES = [
     iosSrc: `${CDN}/models/butter_chicken.usdz`,
     poster: "https://res.cloudinary.com/dakh7ac7j/image/upload/v1789153936/ar_restaurant_inputs/icb5qu7cjxejrxjqyiel.png",
     description: "Tender tandoor-kissed chicken simmered in a velvety tomato-cream sauce spiced with garam masala, fenugreek, and hand-ground Kashmiri chilies. Served with garlic naan.",
-    price: "₹450",
+    price: "â‚¹450",
     prepTime: "20 min",
     calories: "740 kcal",
     badge: "Staff Favourite",
@@ -147,7 +147,7 @@ export const INITIAL_SEED_DISHES = [
     iosSrc: `${CDN}/models/pasta.usdz`,
     poster: "https://res.cloudinary.com/dakh7ac7j/image/upload/v1789153939/ar_restaurant_inputs/qyqubfwwt4injmljchhx.png",
     description: "Hand-rolled egg tagliatelle tossed in a silky parmesan cream sauce with freshly shaved black truffle and toasted pine nuts.",
-    price: "₹550",
+    price: "â‚¹550",
     prepTime: "18 min",
     calories: "720 kcal",
     badge: "Signature",
@@ -163,7 +163,7 @@ export const INITIAL_SEED_DISHES = [
     iosSrc: `${CDN}/models/pizza.usdz`,
     poster: "https://res.cloudinary.com/dakh7ac7j/image/upload/v1789153942/ar_restaurant_inputs/nrxfen4tt2c0bibvj7hl.png",
     description: "Wood-fired Neapolitan pizza with San Marzano tomato sauce, fresh mozzarella di bufala, basil, and extra virgin olive oil.",
-    price: "₹420",
+    price: "â‚¹420",
     prepTime: "15 min",
     calories: "820 kcal",
     badge: "Wood-Fired",
@@ -180,7 +180,7 @@ export const INITIAL_SEED_DISHES = [
     iosSrc: `${CDN}/models/burger.usdz`,
     poster: "https://res.cloudinary.com/dakh7ac7j/image/upload/v1789153946/ar_restaurant_inputs/hih4qvruegqsvhsg3xiw.png",
     description: "Juicy beef patty with melted cheddar, crisp lettuce, vine-ripened tomato, and our signature house sauce on a toasted brioche bun.",
-    price: "₹350",
+    price: "â‚¹350",
     prepTime: "12 min",
     calories: "680 kcal",
     badge: "Chef's Choice",
@@ -196,7 +196,7 @@ export const INITIAL_SEED_DISHES = [
     iosSrc: `${CDN}/models/sushi.usdz`,
     poster: "https://res.cloudinary.com/dakh7ac7j/image/upload/v1789153949/ar_restaurant_inputs/casqpnywfegbt0rjqnxg.png",
     description: "Chef's selection of 12 pieces featuring premium salmon, tuna, yellowtail, and sweet shrimp nigiri with fresh wasabi.",
-    price: "₹750",
+    price: "â‚¹750",
     prepTime: "10 min",
     calories: "450 kcal",
     badge: "Premium",
@@ -212,7 +212,7 @@ export const INITIAL_SEED_DISHES = [
     iosSrc: `${CDN}/models/dosa.usdz`,
     poster: "https://res.cloudinary.com/dakh7ac7j/image/upload/v1789153951/ar_restaurant_inputs/c9vrgyagymwwd2yucyvp.png",
     description: "Crispy golden fermented rice and lentil crepe stuffed with spiced potato masala, served with authentic coconut chutney and piping hot sambar.",
-    price: "₹220",
+    price: "â‚¹220",
     prepTime: "15 min",
     calories: "490 kcal",
     badge: "South Indian Special",

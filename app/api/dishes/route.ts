@@ -1,4 +1,4 @@
-import { NextResponse } from "next/server";
+﻿import { NextResponse } from "next/server";
 import { connectToDatabase, DishModel } from "@/lib/db";
 import { Dish } from "@/lib/dishes";
 import { deleteCloudinaryAsset } from "@/lib/cloudinary";
@@ -92,7 +92,7 @@ export async function POST(req: Request) {
       model,
       poster,
       description,
-      price: price.startsWith("₹") ? price : `₹${price}`,
+      price: price.startsWith("â‚¹") ? price : `â‚¹${price}`,
       prepTime: prepTime || "15 min",
       calories: calories ? (calories.toLowerCase().includes("kcal") ? calories : `${calories} kcal`) : "500 kcal",
       badge: badge || "Chef Special",
