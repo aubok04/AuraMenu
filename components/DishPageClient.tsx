@@ -127,7 +127,6 @@ export function DishPageClient({ id }: DishPageClientProps) {
             </div>
 
             <div className="lg:col-span-5 w-full">
-              <div className="space-y-4">
               <DishDetailCard
                 dish={dish}
                 onLaunchAR={handleLaunchAR}
@@ -138,7 +137,15 @@ export function DishPageClient({ id }: DishPageClientProps) {
                 }}
                 onToggleFullscreen={toggleViewerFullscreen}
               />
-            </div>
+              <MoroccanRitualCard
+                dishTags={dish.tags || []}
+                selectedPairing={selectedPairing}
+                onSelectPairing={setSelectedPairing}
+                onOrderWithPairing={(pairing) => {
+                  setSelectedPairing(pairing);
+                  setIsOrderModalOpen(true);
+                }}
+              />
           </div>
         </div>
       </main>
