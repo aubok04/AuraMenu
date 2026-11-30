@@ -16,7 +16,7 @@ import {
   Lock,
 } from "lucide-react";
 
-interface CMI Pay MarocModalProps {
+interface RazorpayModalProps {
   isOpen: boolean;
   amount: number;
   dishName: string;
@@ -25,14 +25,14 @@ interface CMI Pay MarocModalProps {
   onSuccess: (txnId: string) => void;
 }
 
-export function CMI Pay MarocModal({
+export function RazorpayModal({
   isOpen,
   amount,
   dishName,
   tableNumber,
   onClose,
   onSuccess,
-}: CMI Pay MarocModalProps) {
+}: RazorpayModalProps) {
   const [activeTab, setActiveTab] = useState<"qr" | "vpa">("qr");
   const [vpaInput, setVpaInput] = useState("");
   const [isProcessing, setIsProcessing] = useState(false);
