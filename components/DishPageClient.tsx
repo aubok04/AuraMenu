@@ -166,7 +166,15 @@ export function DishPageClient({ id }: DishPageClientProps) {
 
       <OrderModal
         isOpen={isOrderModalOpen}
-        dish={dish}
+        dish={
+          selectedPairing
+            ? {
+                ...dish,
+                name: `${dish.name} + ${selectedPairing.name}`,
+                price: `${(parseFloat(String(dish.price).replace(/[^0-9.]/g, "")) || 0) + selectedPairing.priceMad} MAD`,
+              }
+            : dish
+        }
         onClose={() => setIsOrderModalOpen(false)}
         onSuccess={(msg) => triggerToast(msg, "success")}
       />
