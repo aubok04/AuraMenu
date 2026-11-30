@@ -398,8 +398,8 @@ export function OrderModal({ isOpen, dish, onClose, onSuccess }: OrderModalProps
                   )}
                 </div>
                 <div>
-                  <h5 className="text-xs font-bold text-white">Instant UPI</h5>
-                  <p className="text-[10px] text-zinc-400">GPay, PhonePe, Paytm QR</p>
+                  <h5 className="text-xs font-bold text-white">Card / CMI / Mobile Pay</h5>
+                  <p className="text-[10px] text-zinc-400">CMI, Apple Pay, Visa & Mastercard</p>
                 </div>
               </button>
 
@@ -436,7 +436,7 @@ export function OrderModal({ isOpen, dish, onClose, onSuccess }: OrderModalProps
             </label>
             <textarea
               rows={2}
-              placeholder="e.g. Extra spicy, no onions, less oilâ€¦"
+              placeholder="e.g. Extra spicy, no onions, less olive oil..."
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
               className="w-full rounded-xl border border-zinc-800 bg-zinc-900 px-4 py-2 text-xs text-white placeholder:text-zinc-500 focus:outline-none focus:ring-2 focus:ring-zinc-400 transition-all resize-none"
@@ -465,7 +465,7 @@ export function OrderModal({ isOpen, dish, onClose, onSuccess }: OrderModalProps
               ) : paymentMethod === "upi" ? (
                 <>
                   <QrCode className="h-4 w-4 text-zinc-950" />
-                  <span>Proceed to UPI Payment</span>
+                  <span>Proceed to Digital Payment</span>
                 </>
               ) : (
                 <>

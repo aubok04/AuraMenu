@@ -176,6 +176,12 @@ export function generateAndDownloadReceiptPdf(data: ReceiptData) {
   doc.setTextColor(255, 255, 255);
   doc.text("TOTAL:", 6, y + 22);
   doc.text(`${totalPrice} MAD`, 74, y + 22, { align: "right" });
+  if (data.splitCount && data.splitCount > 1 && data.perPersonShare) {
+    doc.setFontSize(7);
+    doc.setTextColor(251, 191, 36);
+    doc.text(`Split Bill (${data.splitCount} guests): ${data.perPersonShare} MAD / person`, 40, y + 27, { align: "center" });
+    y += 5;
+  }
 
   y += 32;
 

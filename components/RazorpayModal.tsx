@@ -16,7 +16,7 @@ import {
   Lock,
 } from "lucide-react";
 
-interface RazorpayModalProps {
+interface CMI Pay MarocModalProps {
   isOpen: boolean;
   amount: number;
   dishName: string;
@@ -25,14 +25,14 @@ interface RazorpayModalProps {
   onSuccess: (txnId: string) => void;
 }
 
-export function RazorpayModal({
+export function CMI Pay MarocModal({
   isOpen,
   amount,
   dishName,
   tableNumber,
   onClose,
   onSuccess,
-}: RazorpayModalProps) {
+}: CMI Pay MarocModalProps) {
   const [activeTab, setActiveTab] = useState<"qr" | "vpa">("qr");
   const [vpaInput, setVpaInput] = useState("");
   const [isProcessing, setIsProcessing] = useState(false);
@@ -44,10 +44,10 @@ export function RazorpayModal({
 
   const handleSimulatePayment = (inputVpa?: string) => {
     setIsProcessing(true);
-    setProcessingStage("Connecting to UPI Networkâ€¦");
+    setProcessingStage("Connecting to CMI / QR Networkâ€¦");
 
     setTimeout(() => {
-      setProcessingStage("Verifying Razorpay Gateway Tokenâ€¦");
+      setProcessingStage("Verifying CMI Pay Maroc Gateway Tokenâ€¦");
     }, 1000);
 
     setTimeout(() => {
@@ -69,17 +69,17 @@ export function RazorpayModal({
   return (
     <div className="fixed inset-0 z-[10005] flex items-center justify-center p-4 bg-black/80 backdrop-blur-md animate-in fade-in duration-200">
       <div className="relative w-full max-w-md rounded-2xl border border-zinc-800 bg-zinc-950 shadow-2xl overflow-hidden animate-in zoom-in-95 duration-200">
-        {/* Razorpay Top Header Bar */}
+        {/* CMI Pay Maroc Top Header Bar */}
         <div className="bg-zinc-900 p-4 border-b border-zinc-800 flex items-center justify-between">
           <div className="flex items-center gap-2.5">
-            {/* Razorpay Minimal Badge */}
+            {/* CMI Pay Maroc Minimal Badge */}
             <div className="h-8 w-8 rounded-xl bg-white text-zinc-950 flex items-center justify-center font-black text-sm shadow-md">
               R
             </div>
             <div>
               <div className="flex items-center gap-1.5">
                 <span className="text-sm font-black text-white tracking-wide">
-                  Razorpay
+                  CMI Pay Maroc
                 </span>
                 <span className="px-1.5 py-0.5 rounded text-[9px] font-extrabold bg-zinc-800 text-zinc-300 border border-zinc-700 font-mono">
                   TEST MODE
@@ -106,7 +106,7 @@ export function RazorpayModal({
             </div>
             <div>
               <h3 className="text-base font-bold text-white mb-1">
-                Processing UPI Payment
+                Processing CMI / QR Payment
               </h3>
               <p className="text-xs text-zinc-400 font-mono animate-pulse">
                 {processingStage}
@@ -133,7 +133,7 @@ export function RazorpayModal({
             </p>
           </div>
         ) : (
-          /* Normal Razorpay Payment Options */
+          /* Normal CMI Pay Maroc Payment Options */
           <div className="p-5 space-y-5">
             {/* Order Summary Strip */}
             <div className="flex items-center justify-between p-3 rounded-xl bg-zinc-900/90 border border-zinc-800 text-xs">
@@ -141,7 +141,7 @@ export function RazorpayModal({
               <span className="text-zinc-400">Table <strong className="text-white font-mono">{tableNumber}</strong></span>
             </div>
 
-            {/* UPI Sub-Tabs */}
+            {/* CMI / QR Sub-Tabs */}
             <div className="grid grid-cols-2 gap-2 bg-zinc-900/60 p-1 rounded-xl border border-zinc-800">
               <button
                 type="button"
@@ -153,7 +153,7 @@ export function RazorpayModal({
                 }`}
               >
                 <QrCode className="h-4 w-4" />
-                <span>UPI QR Code</span>
+                <span>CMI / QR QR Code</span>
               </button>
               <button
                 type="button"
@@ -165,7 +165,7 @@ export function RazorpayModal({
                 }`}
               >
                 <Smartphone className="h-4 w-4" />
-                <span>UPI ID / VPA</span>
+                <span>CMI / QR ID / VPA</span>
               </button>
             </div>
 
@@ -218,10 +218,10 @@ export function RazorpayModal({
                     <rect x="80" y="70" width="14" height="14" fill="#09090b" rx="2" />
                     <rect x="48" y="82" width="28" height="12" fill="#09090b" rx="2" />
                   </svg>
-                  {/* Center UPI Badge */}
+                  {/* Center CMI / QR Badge */}
                   <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
                     <span className="bg-zinc-950 text-white font-extrabold text-[9px] px-1.5 py-0.5 rounded shadow-lg border border-zinc-700">
-                      UPI
+                      CMI / QR
                     </span>
                   </div>
                 </div>
@@ -237,11 +237,11 @@ export function RazorpayModal({
               </div>
             )}
 
-            {/* VPA / UPI ID Tab View */}
+            {/* VPA / CMI / QR ID Tab View */}
             {activeTab === "vpa" && (
               <div className="space-y-3 p-4 rounded-xl bg-zinc-900 border border-zinc-800">
                 <label className="block text-xs font-semibold text-zinc-300">
-                  Enter your VPA / UPI ID
+                  Enter your VPA / CMI / QR ID
                 </label>
                 <div className="relative">
                   <input
@@ -252,16 +252,16 @@ export function RazorpayModal({
                     className="w-full rounded-xl border border-zinc-800 bg-zinc-950 px-4 py-2.5 text-xs text-white placeholder:text-zinc-500 focus:outline-none focus:ring-2 focus:ring-zinc-400 transition-all font-mono"
                   />
                   <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[10px] text-zinc-500 font-bold uppercase">
-                    UPI
+                    CMI / QR
                   </span>
                 </div>
                 <p className="text-[11px] text-zinc-500">
-                  A payment request will be sent to your UPI smartphone app.
+                  A payment request will be sent to your CMI / QR smartphone app.
                 </p>
               </div>
             )}
 
-            {/* Razorpay Simulate Payment Action Button */}
+            {/* CMI Pay Maroc Simulate Payment Action Button */}
             <div className="space-y-2 pt-2 border-t border-zinc-900">
               <Button
                 type="button"

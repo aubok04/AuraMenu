@@ -6,6 +6,7 @@ import { Dish } from "@/lib/dishes";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { DishDetailCard } from "@/components/DishDetailCard";
+import { MoroccanRitualCard, MoroccanPairing } from "@/components/MoroccanRitualCard";
 import { DishDetailSkeleton } from "@/components/DishCardSkeleton";
 import { ModelViewer, resetViewerCamera, toggleViewerFullscreen, triggerNativeAR } from "@/components/ModelViewer";
 import { ArCameraOverlay } from "@/components/ArCameraOverlay";
@@ -126,6 +127,7 @@ export function DishPageClient({ id }: DishPageClientProps) {
             </div>
 
             <div className="lg:col-span-5 w-full">
+              <div className="space-y-4">
               <DishDetailCard
                 dish={dish}
                 onLaunchAR={handleLaunchAR}
