@@ -1,6 +1,8 @@
 ﻿import jsPDF from "jspdf";
 
 export interface ReceiptData {
+  splitCount?: number;
+  perPersonShare?: number;
   orderId?: string;
   dishName: string;
   price: string;

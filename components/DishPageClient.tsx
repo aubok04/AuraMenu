@@ -50,6 +50,7 @@ export function DishPageClient({ id }: DishPageClientProps) {
   const [isArOverlayOpen, setIsArOverlayOpen] = useState(false);
   const [isMarkerModalOpen, setIsMarkerModalOpen] = useState(false);
   const [isOrderModalOpen, setIsOrderModalOpen] = useState(false);
+  const [selectedPairing, setSelectedPairing] = useState<MoroccanPairing | null>(null);
 
   const triggerToast = (message: string, type: "info" | "success" | "warning" = "info") => {
     setToast({ id: Date.now().toString(), message, type });
@@ -126,7 +127,7 @@ export function DishPageClient({ id }: DishPageClientProps) {
               />
             </div>
 
-            <div className="lg:col-span-5 w-full">
+            <div className="lg:col-span-5 w-full space-y-4">
               <DishDetailCard
                 dish={dish}
                 onLaunchAR={handleLaunchAR}
