@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import React, { useState, useEffect, useCallback } from "react";
 import { Dialog } from "./ui/dialog";
@@ -121,7 +121,7 @@ export function OrderModal({ isOpen, dish, onClose, onSuccess }: OrderModalProps
         body: JSON.stringify({
           dish_id: dish.id,
           dish_name: dish.name,
-          price: `₹${totalPrice}`,
+          price: `â‚¹${totalPrice}`,
           quantity,
           table_number: trimmedTable,
           notes: notes.trim(),
@@ -290,7 +290,7 @@ export function OrderModal({ isOpen, dish, onClose, onSuccess }: OrderModalProps
               </label>
               {isLockChecking ? (
                 <span className="text-[11px] text-zinc-400 flex items-center gap-1">
-                  <Loader2 className="h-3 w-3 animate-spin text-zinc-400" /> Checking status…
+                  <Loader2 className="h-3 w-3 animate-spin text-zinc-400" /> Checking statusâ€¦
                 </span>
               ) : isTokenVerified ? (
                 <span className="text-[11px] text-zinc-300 font-semibold flex items-center gap-1">
@@ -436,7 +436,7 @@ export function OrderModal({ isOpen, dish, onClose, onSuccess }: OrderModalProps
             </label>
             <textarea
               rows={2}
-              placeholder="e.g. Extra spicy, no onions, less oil…"
+              placeholder="e.g. Extra spicy, no onions, less oilâ€¦"
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
               className="w-full rounded-xl border border-zinc-800 bg-zinc-900 px-4 py-2 text-xs text-white placeholder:text-zinc-500 focus:outline-none focus:ring-2 focus:ring-zinc-400 transition-all resize-none"
@@ -450,7 +450,7 @@ export function OrderModal({ isOpen, dish, onClose, onSuccess }: OrderModalProps
                 Total Amount
               </span>
               <span className="text-lg sm:text-xl font-extrabold text-white font-mono">
-                ₹{totalPrice}
+                â‚¹{totalPrice}
               </span>
             </div>
 
@@ -462,7 +462,7 @@ export function OrderModal({ isOpen, dish, onClose, onSuccess }: OrderModalProps
               {isSubmitting ? (
                 <>
                   <Loader2 className="h-4 w-4 animate-spin text-zinc-950" />
-                  <span>Placing Order…</span>
+                  <span>Placing Orderâ€¦</span>
                 </>
               ) : paymentMethod === "upi" ? (
                 <>

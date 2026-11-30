@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import React, { useState, useEffect, useCallback } from "react";
 import { Button } from "./ui/button";
@@ -180,7 +180,7 @@ export function AiModelGeneratorSection({ triggerToast }: AiModelGeneratorSectio
 
     setIsGenerating(true);
     setError("");
-    setGenerationStage("Connecting to TRELLIS & synthesizing 3D model…");
+    setGenerationStage("Connecting to TRELLIS & synthesizing 3D modelâ€¦");
 
     try {
       const formData = new FormData();
@@ -317,7 +317,7 @@ export function AiModelGeneratorSection({ triggerToast }: AiModelGeneratorSectio
   const handleEditDish = (dish: Dish) => {
     setDishId(dish.id);
     setDishName(dish.name);
-    setDishPrice(dish.price.replace("₹", ""));
+    setDishPrice(dish.price.replace("â‚¹", ""));
     setDishDescription(dish.description);
     setDishPrepTime(dish.prepTime || "15 min");
     setDishCalories(dish.calories || "500 kcal");
@@ -406,7 +406,7 @@ export function AiModelGeneratorSection({ triggerToast }: AiModelGeneratorSectio
                   <div className="text-center p-6 space-y-3">
                     <Loader2 className="h-9 w-9 text-zinc-300 animate-spin mx-auto" />
                     <p className="text-xs text-zinc-300 font-semibold">
-                      Synthesizing 3D Model & Cloud Asset…
+                      Synthesizing 3D Model & Cloud Assetâ€¦
                     </p>
                   </div>
                 ) : (
@@ -484,7 +484,7 @@ export function AiModelGeneratorSection({ triggerToast }: AiModelGeneratorSectio
                   {isGenerating ? (
                     <>
                       <Loader2 className="h-4 w-4 animate-spin text-white" />
-                      <span>{generationStage || "Synthesizing 3D Model…"}</span>
+                      <span>{generationStage || "Synthesizing 3D Modelâ€¦"}</span>
                     </>
                   ) : (
                     <>
@@ -523,7 +523,7 @@ export function AiModelGeneratorSection({ triggerToast }: AiModelGeneratorSectio
 
                   <div>
                     <label className="block text-xs font-semibold text-zinc-300 mb-1.5">
-                      Price (₹) *
+                      Price (â‚¹) *
                     </label>
                     <div className="relative">
                       <input
@@ -545,7 +545,7 @@ export function AiModelGeneratorSection({ triggerToast }: AiModelGeneratorSectio
                   </label>
                   <textarea
                     rows={3}
-                    placeholder="Describe the flavors, ingredients, spices, and preparation…"
+                    placeholder="Describe the flavors, ingredients, spices, and preparationâ€¦"
                     value={dishDescription}
                     onChange={(e) => setDishDescription(e.target.value)}
                     required
@@ -624,7 +624,7 @@ export function AiModelGeneratorSection({ triggerToast }: AiModelGeneratorSectio
                   {isSaving ? (
                     <>
                       <Loader2 className="h-4 w-4 animate-spin text-zinc-950" />
-                      <span>Saving Dish to Menu…</span>
+                      <span>Saving Dish to Menuâ€¦</span>
                     </>
                   ) : (
                     <>
@@ -713,7 +713,7 @@ export function AiModelGeneratorSection({ triggerToast }: AiModelGeneratorSectio
                 <div className="p-5 pt-3 border-t border-zinc-800/60 flex items-center justify-between text-xs text-zinc-400 gap-2">
                   <div className="flex items-center gap-1.5 text-[11px]">
                     <span>{dish.prepTime || "15 min"}</span>
-                    <span>·</span>
+                    <span>Â·</span>
                     <span>{dish.calories || "500 kcal"}</span>
                   </div>
 

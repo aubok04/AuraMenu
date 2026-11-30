@@ -1,4 +1,4 @@
-import jsPDF from "jspdf";
+﻿import jsPDF from "jspdf";
 
 export interface ReceiptData {
   orderId?: string;
@@ -123,16 +123,16 @@ export function generateAndDownloadReceiptPdf(data: ReceiptData) {
   doc.setFontSize(8);
   doc.setTextColor(255, 255, 255);
   
-  const dishNameShort = data.dishName.length > 22 ? data.dishName.substring(0, 20) + "…" : data.dishName;
+  const dishNameShort = data.dishName.length > 22 ? data.dishName.substring(0, 20) + "â€¦" : data.dishName;
   doc.text(dishNameShort, 6, y);
   doc.text(`${data.quantity}`, 48, y, { align: "center" });
-  doc.text(`Rs. ${totalPrice}`, 74, y, { align: "right" });
+  doc.text(`${totalPrice} MAD`, 74, y, { align: "right" });
 
   if (data.notes) {
     y += 5;
     doc.setFontSize(6.5);
     doc.setTextColor(161, 161, 170);
-    const noteShort = data.notes.length > 35 ? data.notes.substring(0, 33) + "…" : data.notes;
+    const noteShort = data.notes.length > 35 ? data.notes.substring(0, 33) + "â€¦" : data.notes;
     doc.text(`Note: ${noteShort}`, 6, y);
   }
 
@@ -175,7 +175,7 @@ export function generateAndDownloadReceiptPdf(data: ReceiptData) {
   doc.setFont("helvetica", "bold");
   doc.setTextColor(255, 255, 255);
   doc.text("TOTAL:", 6, y + 22);
-  doc.text(`Rs. ${totalPrice}`, 74, y + 22, { align: "right" });
+  doc.text(`${totalPrice} MAD`, 74, y + 22, { align: "right" });
 
   y += 32;
 
@@ -186,7 +186,7 @@ export function generateAndDownloadReceiptPdf(data: ReceiptData) {
   doc.text(`Use Token ${token} to add more dishes to Table ${data.tableNumber}`, 40, y, { align: "center" });
   doc.text(`within your ${duration}-minute table reservation window.`, 40, y + 4, { align: "center" });
 
-  doc.text("★ Thank you for dining with AR Restaurant! ★", 40, y + 10, { align: "center" });
+  doc.text("â˜… Thank you for dining with AR Restaurant! â˜…", 40, y + 10, { align: "center" });
 
   // Trigger Automatic Download
   const filename = `AR_Restaurant_Receipt_Table_${data.tableNumber.replace(/[^a-zA-Z0-9]/g, "_")}_${token}.pdf`;
