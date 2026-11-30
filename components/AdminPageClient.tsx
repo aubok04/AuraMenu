@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import React, { useState, useEffect, useCallback } from "react";
 import { useRouter } from "next/navigation";
@@ -242,7 +242,7 @@ export function AdminPageClient() {
     );
   }
 
-  // ── UNAUTHENTICATED LOGIN SCREEN ───────────────────────────────────────────
+  // â”€â”€ UNAUTHENTICATED LOGIN SCREEN â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   if (!isAuthenticated) {
     return (
       <div className="min-h-screen bg-zinc-950 flex flex-col justify-between">
@@ -279,7 +279,7 @@ export function AdminPageClient() {
                 <div className="relative">
                   <input
                     type={showPassword ? "text" : "password"}
-                    placeholder="Enter admin password…"
+                    placeholder="Enter admin passwordâ€¦"
                     value={passwordInput}
                     onChange={(e) => setPasswordInput(e.target.value)}
                     required
@@ -308,7 +308,7 @@ export function AdminPageClient() {
                 {isLoggingIn ? (
                   <>
                     <Loader2 className="h-4 w-4 animate-spin text-zinc-950" />
-                    <span>Verifying Password…</span>
+                    <span>Verifying Passwordâ€¦</span>
                   </>
                 ) : (
                   <>
@@ -327,7 +327,7 @@ export function AdminPageClient() {
     );
   }
 
-  // ── AUTHENTICATED ADMIN DASHBOARD ──────────────────────────────────────────
+  // â”€â”€ AUTHENTICATED ADMIN DASHBOARD â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   const totalOrders = orders.length;
   const activeOrders = orders.filter((o) => o.status === "pending" || o.status === "preparing").length;
   const totalRevenue = orders.reduce((sum, o) => {
@@ -491,7 +491,7 @@ export function AdminPageClient() {
                     Total Revenue
                   </span>
                   <span className="text-2xl sm:text-3xl font-extrabold text-white font-mono">
-                    ₹{totalRevenue}
+                    â‚¹{totalRevenue}
                   </span>
                 </div>
                 <div className="p-3 rounded-xl bg-zinc-800 border border-zinc-700">
@@ -525,7 +525,7 @@ export function AdminPageClient() {
             {/* Orders Feed */}
             {loading ? (
               <div className="text-center py-20 text-zinc-500 text-sm">
-                Loading kitchen dashboard…
+                Loading kitchen dashboardâ€¦
               </div>
             ) : filteredOrders.length > 0 ? (
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -561,7 +561,7 @@ export function AdminPageClient() {
 
                         <div className="flex items-center gap-2 text-xs text-zinc-400">
                           <span>Qty: <strong className="text-zinc-200">{order.quantity}</strong></span>
-                          <span>·</span>
+                          <span>Â·</span>
                           <span>{getTimeAgo(order.created_at)}</span>
                         </div>
                       </div>

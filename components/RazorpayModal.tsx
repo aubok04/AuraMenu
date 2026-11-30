@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import React, { useState } from "react";
 import { Dialog } from "./ui/dialog";
@@ -44,14 +44,14 @@ export function RazorpayModal({
 
   const handleSimulatePayment = (inputVpa?: string) => {
     setIsProcessing(true);
-    setProcessingStage("Connecting to UPI Network…");
+    setProcessingStage("Connecting to UPI Networkâ€¦");
 
     setTimeout(() => {
-      setProcessingStage("Verifying Razorpay Gateway Token…");
+      setProcessingStage("Verifying Razorpay Gateway Tokenâ€¦");
     }, 1000);
 
     setTimeout(() => {
-      setProcessingStage("Authenticating with Bank…");
+      setProcessingStage("Authenticating with Bankâ€¦");
     }, 2000);
 
     setTimeout(() => {
@@ -94,7 +94,7 @@ export function RazorpayModal({
               Total Price
             </span>
             <span className="text-xl font-black text-white font-mono">
-              ₹{amount}
+              â‚¹{amount}
             </span>
           </div>
         </div>
@@ -115,7 +115,7 @@ export function RazorpayModal({
               </p>
             </div>
             <div className="p-3 rounded-xl bg-zinc-900 border border-zinc-800 text-[11px] text-zinc-400">
-              Please do not close or refresh this window…
+              Please do not close or refresh this windowâ€¦
             </div>
           </div>
         ) : isSuccess ? (
@@ -131,7 +131,7 @@ export function RazorpayModal({
               <p className="text-xs text-zinc-400 font-mono">Txn ID: {txnId}</p>
             </div>
             <p className="text-xs text-zinc-300 font-medium">
-              Placing table order for Table {tableNumber}…
+              Placing table order for Table {tableNumber}â€¦
             </p>
           </div>
         ) : (
@@ -233,7 +233,7 @@ export function RazorpayModal({
                     Scan with Google Pay, PhonePe, Paytm or BHIM
                   </p>
                   <p className="text-[11px] text-zinc-500">
-                    Point your camera or any UPI app to pay ₹{amount}
+                    Point your camera or any UPI app to pay â‚¹{amount}
                   </p>
                 </div>
               </div>
@@ -271,7 +271,7 @@ export function RazorpayModal({
                 className="w-full py-6 rounded-xl bg-white hover:bg-zinc-200 text-zinc-950 font-extrabold text-sm shadow-xl gap-2"
               >
                 <Sparkles className="h-4 w-4 text-zinc-950" />
-                <span>Simulate Successful Payment (₹{amount})</span>
+                <span>Simulate Successful Payment (â‚¹{amount})</span>
                 <ArrowRight className="h-4 w-4 text-zinc-950 ml-auto" />
               </Button>
 
