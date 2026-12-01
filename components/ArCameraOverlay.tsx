@@ -58,7 +58,7 @@ export function ArCameraOverlay({
     if (typeof navigator !== "undefined" && navigator.mediaDevices?.getUserMedia) {
       navigator.mediaDevices
         .getUserMedia({
-          video: { facingMode: "environment", width: { ideal: 1280 }, height: { ideal: 720 } },
+          video: true, height: { ideal: 720 } },
           audio: false,
         })
         .then((mediaStream) => {
@@ -118,10 +118,10 @@ export function ArCameraOverlay({
     containerRef.current.innerHTML = `
       <a-scene
         embedded
-        background="transparent: true"
+        
         vr-mode-ui="enabled: false"
         renderer="alpha: true; logarithmicDepthBuffer: true; colorManagement: true; antialias: true;"
-        style="position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 4990; pointer-events: none;"
+        style="position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 4990; pointer-events: none; background: transparent !important;"
       >
         <!-- Studio-grade 3-Point Warm Lighting for Realistic Food Presentation -->
         <a-light type="ambient" color="#fff8ee" intensity="2.4"></a-light>
@@ -322,7 +322,7 @@ export function ArCameraOverlay({
           ) : (
             <div className="flex items-center justify-center gap-1.5 text-xs text-zinc-300 mb-3">
               <Hand className="h-3.5 w-3.5 text-amber-400" />
-              <span>Drag anywhere to position on table ? Scroll or tap to resize</span>
+              <span>Drag anywhere to position on table | Scroll or tap to resize</span>
             </div>
           )}
 
