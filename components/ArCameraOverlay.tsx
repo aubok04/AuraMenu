@@ -34,11 +34,16 @@ export function ArCameraOverlay({
   const [aframeLoaded, setAframeLoaded] = useState(false);
   const [cameraError, setCameraError] = useState<string | null>(null);
 
-  // Interactive 3D placement state (drag X/Y + zoom scale)
   const [dishPos, setDishPos] = useState({ x: 0, y: -0.22 });
   const [dishScale, setDishScale] = useState(1.05);
   const [isAutoRotating, setIsAutoRotating] = useState(true);
-  const dragRef = useRef<{ dragging: boolean; startX: number; startY: number; origX: number; origY: number }>({
+  const dragRef = useRef<{
+    dragging: boolean;
+    startX: number;
+    startY: number;
+    origX: number;
+    origY: number;
+  }>({
     dragging: false,
     startX: 0,
     startY: 0,
@@ -46,7 +51,6 @@ export function ArCameraOverlay({
     origY: -0.22,
   });
 
-  // Start full-screen webcam stream
   useEffect(() => {
     if (!isOpen) return;
     let stream: MediaStream | null = null;
@@ -58,7 +62,7 @@ export function ArCameraOverlay({
     if (typeof navigator !== "undefined" && navigator.mediaDevices?.getUserMedia) {
       navigator.mediaDevices
         .getUserMedia({
-          video: true, height: { ideal: 720 } },
+          video: true,
           audio: false,
         })
         .then((mediaStream) => {
@@ -84,12 +88,13 @@ export function ArCameraOverlay({
     };
   }, [isOpen]);
 
-  // Load A-Frame only (no AR.js / no Hiro marker)
   useEffect(() => {
     if (!isOpen || !dish) return;
     let isMounted = true;
 
-    const existing = document.querySelector('script[src="https://aframe.io/releases/1.4.2/aframe.min.js"]');
+    const existing = document.querySelector(
+      'script[src="https://aframe.io/releases/1.4.2/aframe.min.js"]'
+    );
     if (existing) {
       setAframeLoaded(true);
     } else {
@@ -111,19 +116,16 @@ export function ArCameraOverlay({
     };
   }, [isOpen, dish]);
 
-  // Build realistic 3D scene with contact shadow + AR surface ring
   useEffect(() => {
     if (!isOpen || !dish || !aframeLoaded || !containerRef.current) return;
 
     containerRef.current.innerHTML = `
       <a-scene
         embedded
-        
         vr-mode-ui="enabled: false"
         renderer="alpha: true; logarithmicDepthBuffer: true; colorManagement: true; antialias: true;"
         style="position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 4990; pointer-events: none; background: transparent !important;"
       >
-        <!-- Studio-grade 3-Point Warm Lighting for Realistic Food Presentation -->
         <a-light type="ambient" color="#fff8ee" intensity="2.4"></a-light>
         <a-light type="directional" color="#ffffff" intensity="2.2" position="2 5 3"></a-light>
         <a-light type="directional" color="#ffdca8" intensity="1.4" position="-3 4 2"></a-light>
@@ -136,7 +138,6 @@ export function ArCameraOverlay({
           rotation="24 0 0"
           animation="property: rotation; to: 24 360 0; loop: true; dur: 18000; easing: linear"
         >
-          <!-- Realistic Soft Table Contact Shadow -->
           <a-circle
             radius="0.46"
             rotation="-90 0 0"
@@ -144,7 +145,6 @@ export function ArCameraOverlay({
             material="color: #000000; opacity: 0.42; transparent: true; shader: flat;"
           ></a-circle>
 
-          <!-- Subtle Smart AR Surface Anchor Ring -->
           <a-ring
             radius-inner="0.48"
             radius-outer="0.505"
@@ -153,7 +153,6 @@ export function ArCameraOverlay({
             material="color: #f59e0b; opacity: 0.55; transparent: true; shader: flat;"
           ></a-ring>
 
-          <!-- Normalized 3D Dish Model -->
           <a-entity id="arDishEntity" gltf-model="${dish.model}"></a-entity>
         </a-entity>
 
@@ -202,21 +201,22 @@ export function ArCameraOverlay({
     }, 150);
   }, [isOpen, dish, aframeLoaded]);
 
-  // Sync live drag position, scale, and rotation state
   useEffect(() => {
     const wrapper = document.getElementById("arDishWrapper");
     if (wrapper) {
       wrapper.setAttribute("position", `${dishPos.x} ${dishPos.y} -2.4`);
       wrapper.setAttribute("scale", `${dishScale} ${dishScale} ${dishScale}`);
       if (isAutoRotating) {
-        wrapper.setAttribute("animation", "property: rotation; to: 24 360 0; loop: true; dur: 18000; easing: linear");
+        wrapper.setAttribute(
+          "animation",
+          "property: rotation; to: 24 360 0; loop: true; dur: 18000; easing: linear"
+        );
       } else {
         wrapper.removeAttribute("animation");
       }
     }
   }, [dishPos, dishScale, isAutoRotating]);
 
-  // Pointer drag handlers to move the dish smoothly onto any spot on the table
   const handlePointerDown = (e: React.PointerEvent) => {
     dragRef.current = {
       dragging: true,
@@ -256,7 +256,6 @@ export function ArCameraOverlay({
       onPointerUp={handlePointerUp}
       onWheel={handleWheel}
     >
-      {/* Live Camera Feed */}
       <video
         ref={videoRef}
         autoPlay
@@ -265,10 +264,8 @@ export function ArCameraOverlay({
         className="fixed inset-0 w-full h-full object-cover z-[4985] pointer-events-none"
       />
 
-      {/* 3D Dish + Shadow Overlay */}
       <div ref={containerRef} className="fixed inset-0 z-[4990] pointer-events-none" />
 
-      {/* Top Smart Dish HUD Card */}
       <div className="fixed top-4 left-4 right-4 z-[5000] flex items-center justify-between pointer-events-none">
         <div
           onPointerDown={(e) => e.stopPropagation()}
@@ -308,7 +305,6 @@ export function ArCameraOverlay({
         </Button>
       </div>
 
-      {/* Bottom Interactive Table Controls */}
       <div className="fixed inset-x-0 bottom-0 z-[5000] p-4 sm:p-6 flex flex-col items-center pointer-events-none">
         <div
           onPointerDown={(e) => e.stopPropagation()}
