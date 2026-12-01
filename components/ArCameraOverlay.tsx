@@ -29,14 +29,15 @@ export function ArCameraOverlay({
   onClose,
   onOrderDish,
 }: ArCameraOverlayProps) {
-  const containerRef = useRef<HTMLDivElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
-  const [aframeLoaded, setAframeLoaded] = useState(false);
   const [cameraError, setCameraError] = useState<string | null>(null);
+  const [cameraReady, setCameraReady] = useState(false);
 
-  const [dishPos, setDishPos] = useState({ x: 0, y: -0.22 });
-  const [dishScale, setDishScale] = useState(1.05);
-  const [isAutoRotating, setIsAutoRotating] = useState(true);
+  // Interactive placement & scale on top of the live camera feed
+  const [offset, setOffset] = useState({ x: 0, y: 20 });
+  const [scale, setScale] = useState(1.0);
+  const [autoRotate, setAutoRotate] = useState(true);
+
   const dragRef = useRef<{
     dragging: boolean;
     startX: number;
@@ -48,192 +49,81 @@ export function ArCameraOverlay({
     startX: 0,
     startY: 0,
     origX: 0,
-    origY: -0.22,
+    origY: 20,
   });
 
   useEffect(() => {
     if (!isOpen) return;
     let stream: MediaStream | null = null;
-    setCameraError(null);
-    setDishPos({ x: 0, y: -0.22 });
-    setDishScale(1.05);
-    setIsAutoRotating(true);
+    let cancelled = false;
 
-    if (typeof navigator !== "undefined" && navigator.mediaDevices?.getUserMedia) {
-      navigator.mediaDevices
-        .getUserMedia({
+    setCameraError(null);
+    setCameraReady(false);
+    setOffset({ x: 0, y: 20 });
+    setScale(1.0);
+    setAutoRotate(true);
+
+    async function startCamera() {
+      if (typeof navigator === "undefined" || !navigator.mediaDevices?.getUserMedia) {
+        setCameraError("Camera API unavailable in this browser.");
+        return;
+      }
+
+      try {
+        stream = await navigator.mediaDevices.getUserMedia({
           video: true,
           audio: false,
-        })
-        .then((mediaStream) => {
-          stream = mediaStream;
-          if (videoRef.current) {
-            videoRef.current.srcObject = mediaStream;
-            videoRef.current.play().catch(() => {});
-          }
-        })
-        .catch(() => {
-          setCameraError(
-            "Camera access blocked or no webcam detected. Allow camera permission in your browser bar."
-          );
         });
-    } else {
-      setCameraError("Camera API unavailable in this browser.");
+
+        if (cancelled) {
+          stream.getTracks().forEach((t) => t.stop());
+          return;
+        }
+
+        const video = videoRef.current;
+        if (video) {
+          video.srcObject = stream;
+          video.onloadedmetadata = () => {
+            video
+              .play()
+              .then(() => setCameraReady(true))
+              .catch(() => setCameraReady(true));
+          };
+        }
+      } catch {
+        if (!cancelled) {
+          setCameraError(
+            "Webcam busy or blocked. Close other apps using the camera and click Allow."
+          );
+        }
+      }
     }
 
+    startCamera();
+
     return () => {
+      cancelled = true;
       if (stream) {
         stream.getTracks().forEach((track) => track.stop());
       }
     };
   }, [isOpen]);
 
-  useEffect(() => {
-    if (!isOpen || !dish) return;
-    let isMounted = true;
-
-    const existing = document.querySelector(
-      'script[src="https://aframe.io/releases/1.4.2/aframe.min.js"]'
-    );
-    if (existing) {
-      setAframeLoaded(true);
-    } else {
-      const s = document.createElement("script");
-      s.src = "https://aframe.io/releases/1.4.2/aframe.min.js";
-      s.async = false;
-      s.onload = () => {
-        if (isMounted) setAframeLoaded(true);
-      };
-      document.head.appendChild(s);
-    }
-
-    return () => {
-      isMounted = false;
-      if (containerRef.current) {
-        containerRef.current.innerHTML = "";
-      }
-      document.querySelectorAll(".a-canvas, a-scene").forEach((el) => el.remove());
-    };
-  }, [isOpen, dish]);
-
-  useEffect(() => {
-    if (!isOpen || !dish || !aframeLoaded || !containerRef.current) return;
-
-    containerRef.current.innerHTML = `
-      <a-scene
-        embedded
-        vr-mode-ui="enabled: false"
-        renderer="alpha: true; logarithmicDepthBuffer: true; colorManagement: true; antialias: true;"
-        style="position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 4990; pointer-events: none; background: transparent !important;"
-      >
-        <a-light type="ambient" color="#fff8ee" intensity="2.4"></a-light>
-        <a-light type="directional" color="#ffffff" intensity="2.2" position="2 5 3"></a-light>
-        <a-light type="directional" color="#ffdca8" intensity="1.4" position="-3 4 2"></a-light>
-        <a-light type="directional" color="#ffffff" intensity="1.1" position="0 2 -4"></a-light>
-
-        <a-entity
-          id="arDishWrapper"
-          position="${dishPos.x} ${dishPos.y} -2.4"
-          scale="${dishScale} ${dishScale} ${dishScale}"
-          rotation="24 0 0"
-          animation="property: rotation; to: 24 360 0; loop: true; dur: 18000; easing: linear"
-        >
-          <a-circle
-            radius="0.46"
-            rotation="-90 0 0"
-            position="0 -0.01 0"
-            material="color: #000000; opacity: 0.42; transparent: true; shader: flat;"
-          ></a-circle>
-
-          <a-ring
-            radius-inner="0.48"
-            radius-outer="0.505"
-            rotation="-90 0 0"
-            position="0 -0.008 0"
-            material="color: #f59e0b; opacity: 0.55; transparent: true; shader: flat;"
-          ></a-ring>
-
-          <a-entity id="arDishEntity" gltf-model="${dish.model}"></a-entity>
-        </a-entity>
-
-        <a-entity camera></a-entity>
-      </a-scene>
-    `;
-
-    setTimeout(() => {
-      const entity = document.getElementById("arDishEntity") as any;
-      if (entity) {
-        entity.addEventListener("model-loaded", () => {
-          const mesh = entity.getObject3D("mesh");
-          const THREE = (window as any).THREE;
-          if (mesh && THREE) {
-            const box = new THREE.Box3().setFromObject(mesh);
-            const size = new THREE.Vector3();
-            const center = new THREE.Vector3();
-            box.getSize(size);
-            box.getCenter(center);
-
-            const maxDim = Math.max(size.x, size.y, size.z) || 1;
-            const targetSize = 0.85;
-            const normScale = targetSize / maxDim;
-
-            mesh.scale.setScalar(normScale);
-            mesh.position.set(
-              -center.x * normScale,
-              -box.min.y * normScale,
-              -center.z * normScale
-            );
-
-            mesh.traverse((node: any) => {
-              if (node.isMesh && node.material) {
-                const mats = Array.isArray(node.material) ? node.material : [node.material];
-                mats.forEach((m: any) => {
-                  m.roughness = 0.48;
-                  m.metalness = 0.05;
-                  m.needsUpdate = true;
-                });
-              }
-            });
-          }
-        });
-      }
-      window.dispatchEvent(new Event("resize"));
-    }, 150);
-  }, [isOpen, dish, aframeLoaded]);
-
-  useEffect(() => {
-    const wrapper = document.getElementById("arDishWrapper");
-    if (wrapper) {
-      wrapper.setAttribute("position", `${dishPos.x} ${dishPos.y} -2.4`);
-      wrapper.setAttribute("scale", `${dishScale} ${dishScale} ${dishScale}`);
-      if (isAutoRotating) {
-        wrapper.setAttribute(
-          "animation",
-          "property: rotation; to: 24 360 0; loop: true; dur: 18000; easing: linear"
-        );
-      } else {
-        wrapper.removeAttribute("animation");
-      }
-    }
-  }, [dishPos, dishScale, isAutoRotating]);
-
   const handlePointerDown = (e: React.PointerEvent) => {
     dragRef.current = {
       dragging: true,
       startX: e.clientX,
       startY: e.clientY,
-      origX: dishPos.x,
-      origY: dishPos.y,
+      origX: offset.x,
+      origY: offset.y,
     };
   };
 
   const handlePointerMove = (e: React.PointerEvent) => {
     if (!dragRef.current.dragging) return;
-    const dx = (e.clientX - dragRef.current.startX) / 380;
-    const dy = -(e.clientY - dragRef.current.startY) / 380;
-    setDishPos({
-      x: Math.max(-1.4, Math.min(1.4, +(dragRef.current.origX + dx).toFixed(3))),
-      y: Math.max(-0.9, Math.min(0.8, +(dragRef.current.origY + dy).toFixed(3))),
+    setOffset({
+      x: dragRef.current.origX + (e.clientX - dragRef.current.startX),
+      y: dragRef.current.origY + (e.clientY - dragRef.current.startY),
     });
   };
 
@@ -243,29 +133,67 @@ export function ArCameraOverlay({
 
   const handleWheel = (e: React.WheelEvent) => {
     const delta = e.deltaY < 0 ? 0.08 : -0.08;
-    setDishScale((s) => Math.max(0.45, Math.min(2.2, +(s + delta).toFixed(2))));
+    setScale((s) => Math.max(0.5, Math.min(2.0, +(s + delta).toFixed(2))));
   };
 
   if (!isOpen || !dish) return null;
 
+  const ModelViewerTag = "model-viewer" as any;
+
   return (
     <div
-      className="fixed inset-0 z-[4980] bg-black select-none touch-none"
+      className="fixed inset-0 z-[4980] bg-zinc-950 overflow-hidden select-none touch-none"
       onPointerDown={handlePointerDown}
       onPointerMove={handlePointerMove}
       onPointerUp={handlePointerUp}
       onWheel={handleWheel}
     >
+      {/* Live Full-Screen Webcam Video */}
       <video
         ref={videoRef}
         autoPlay
         playsInline
         muted
-        className="fixed inset-0 w-full h-full object-cover z-[4985] pointer-events-none"
+        className="fixed inset-0 w-full h-full object-cover z-[4985]"
       />
 
-      <div ref={containerRef} className="fixed inset-0 z-[4990] pointer-events-none" />
+      {/* Subtle Dark Vignette for Contrast */}
+      <div className="fixed inset-0 bg-gradient-to-b from-black/35 via-transparent to-black/55 z-[4986] pointer-events-none" />
 
+      {/* Centered, Draggable 3D Dish with Realistic Contact Shadow & Table Anchor Ring */}
+      <div
+        style={{
+          transform: `translate3d(${offset.x}px, ${offset.y}px, 0) scale(${scale})`,
+        }}
+        className="fixed inset-0 z-[4990] flex items-center justify-center pointer-events-none transition-transform duration-75"
+      >
+        <div className="relative w-[320px] h-[320px] sm:w-[400px] sm:h-[400px] flex items-center justify-center">
+          {/* Smart Table Anchor Ring & Realistic Ground Shadow */}
+          <div className="absolute bottom-12 w-56 h-16 rounded-[100%] bg-black/55 blur-md pointer-events-none" />
+          <div className="absolute bottom-11 w-64 h-20 rounded-[100%] border-2 border-amber-400/65 shadow-[0_0_25px_rgba(245,158,11,0.35)] pointer-events-none" />
+
+          {/* Transparent Google Model-Viewer */}
+          <ModelViewerTag
+            src={dish.model}
+            alt={dish.name}
+            auto-rotate={autoRotate ? "" : undefined}
+            rotation-per-second="24deg"
+            camera-orbit="0deg 62deg 105%"
+            shadow-intensity="1.4"
+            shadow-softness="0.85"
+            exposure="1.15"
+            interaction-prompt="none"
+            style={{
+              width: "100%",
+              height: "100%",
+              backgroundColor: "transparent",
+              "--poster-color": "transparent",
+            }}
+          />
+        </div>
+      </div>
+
+      {/* Top Smart Dish HUD */}
       <div className="fixed top-4 left-4 right-4 z-[5000] flex items-center justify-between pointer-events-none">
         <div
           onPointerDown={(e) => e.stopPropagation()}
@@ -275,7 +203,7 @@ export function ArCameraOverlay({
             <div className="flex items-center gap-1.5">
               <Sparkles className="h-3.5 w-3.5 text-amber-400" />
               <span className="text-xs font-bold uppercase tracking-wider text-amber-300">
-                Smart Table AR
+                Smart Table AR {cameraReady ? "? Live" : ""}
               </span>
             </div>
             <h2 className="text-sm sm:text-base font-extrabold text-white">{dish.name}</h2>
@@ -305,6 +233,7 @@ export function ArCameraOverlay({
         </Button>
       </div>
 
+      {/* Bottom Interactive Table Placement Controls */}
       <div className="fixed inset-x-0 bottom-0 z-[5000] p-4 sm:p-6 flex flex-col items-center pointer-events-none">
         <div
           onPointerDown={(e) => e.stopPropagation()}
@@ -318,7 +247,7 @@ export function ArCameraOverlay({
           ) : (
             <div className="flex items-center justify-center gap-1.5 text-xs text-zinc-300 mb-3">
               <Hand className="h-3.5 w-3.5 text-amber-400" />
-              <span>Drag anywhere to position on table | Scroll or tap to resize</span>
+              <span>Drag anywhere to place on table | Scroll or tap to resize</span>
             </div>
           )}
 
@@ -326,7 +255,7 @@ export function ArCameraOverlay({
             <Button
               variant="secondary"
               size="sm"
-              onClick={() => setDishScale((s) => Math.max(0.45, +(s - 0.12).toFixed(2)))}
+              onClick={() => setScale((s) => Math.max(0.5, +(s - 0.12).toFixed(2)))}
               className="h-8 px-2.5 text-xs bg-zinc-900 border border-zinc-700 hover:bg-zinc-800"
             >
               <Minus className="h-3.5 w-3.5 mr-1" /> Smaller
@@ -335,7 +264,7 @@ export function ArCameraOverlay({
             <Button
               variant="secondary"
               size="sm"
-              onClick={() => setDishScale((s) => Math.min(2.2, +(s + 0.12).toFixed(2)))}
+              onClick={() => setScale((s) => Math.min(2.0, +(s + 0.12).toFixed(2)))}
               className="h-8 px-2.5 text-xs bg-zinc-900 border border-zinc-700 hover:bg-zinc-800"
             >
               <Plus className="h-3.5 w-3.5 mr-1" /> Larger
@@ -344,10 +273,10 @@ export function ArCameraOverlay({
             <Button
               variant="secondary"
               size="sm"
-              onClick={() => setIsAutoRotating((r) => !r)}
+              onClick={() => setAutoRotate((r) => !r)}
               className="h-8 px-2.5 text-xs bg-zinc-900 border border-zinc-700 hover:bg-zinc-800"
             >
-              <RotateCcw className="h-3.5 w-3.5 mr-1" /> {isAutoRotating ? "Pause Spin" : "Spin"}
+              <RotateCcw className="h-3.5 w-3.5 mr-1" /> {autoRotate ? "Pause Spin" : "Spin"}
             </Button>
 
             {onOrderDish && (
