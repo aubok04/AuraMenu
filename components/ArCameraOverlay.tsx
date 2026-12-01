@@ -3,11 +3,13 @@
 import React, { useEffect, useRef, useState } from "react";
 import { Dish } from "@/lib/dishes";
 import {
+  Camera,
   CameraOff,
   Flame,
   Hand,
   Minus,
   Plus,
+  RefreshCw,
   RotateCcw,
   ShoppingBag,
   Sparkles,
@@ -30,10 +32,12 @@ export function ArCameraOverlay({
   onOrderDish,
 }: ArCameraOverlayProps) {
   const videoRef = useRef<HTMLVideoElement>(null);
+  const streamRef = useRef<MediaStream | null>(null);
   const [cameraError, setCameraError] = useState<string | null>(null);
   const [cameraReady, setCameraReady] = useState(false);
+  const [devices, setDevices] = useState<MediaDeviceInfo[]>([]);
+  const [deviceIndex, setDeviceIndex] = useState(0);
 
-  // Interactive placement & scale on top of the live camera feed
   const [offset, setOffset] = useState({ x: 0, y: 20 });
   const [scale, setScale] = useState(1.0);
   const [autoRotate, setAutoRotate] = useState(true);
@@ -54,7 +58,6 @@ export function ArCameraOverlay({
 
   useEffect(() => {
     if (!isOpen) return;
-    let stream: MediaStream | null = null;
     let cancelled = false;
 
     setCameraError(null);
@@ -63,51 +66,85 @@ export function ArCameraOverlay({
     setScale(1.0);
     setAutoRotate(true);
 
-    async function startCamera() {
+    async function initCamera() {
       if (typeof navigator === "undefined" || !navigator.mediaDevices?.getUserMedia) {
         setCameraError("Camera API unavailable in this browser.");
         return;
       }
 
       try {
-        stream = await navigator.mediaDevices.getUserMedia({
+        if (streamRef.current) {
+          streamRef.current.getTracks().forEach((t) => t.stop());
+          streamRef.current = null;
+        }
+
+        // Request initial stream to unlock device labels
+        const initialStream = await navigator.mediaDevices.getUserMedia({
           video: true,
           audio: false,
         });
 
+        const allDevices = await navigator.mediaDevices.enumerateDevices();
+        const videoInputs = allDevices.filter((d) => d.kind === "videoinput");
+        if (!cancelled) setDevices(videoInputs);
+
+        // Prefer real RGB webcam over Windows Hello IR or virtual cameras
+        let chosenStream = initialStream;
+        if (videoInputs.length > 1) {
+          const preferredIdx =
+            deviceIndex > 0
+              ? deviceIndex % videoInputs.length
+              : videoInputs.findIndex(
+                  (d) =>
+                    !/ir|infrared|virtual|obs/i.test(d.label) &&
+                    /webcam|hd|integrated|usb|camera/i.test(d.label)
+                );
+
+          const targetDevice =
+            preferredIdx >= 0 ? videoInputs[preferredIdx] : videoInputs[0];
+
+          if (targetDevice && targetDevice.deviceId) {
+            initialStream.getTracks().forEach((t) => t.stop());
+            chosenStream = await navigator.mediaDevices.getUserMedia({
+              video: { deviceId: { exact: targetDevice.deviceId } },
+              audio: false,
+            });
+          }
+        }
+
         if (cancelled) {
-          stream.getTracks().forEach((t) => t.stop());
+          chosenStream.getTracks().forEach((t) => t.stop());
           return;
         }
 
+        streamRef.current = chosenStream;
         const video = videoRef.current;
         if (video) {
-          video.srcObject = stream;
-          video.onloadedmetadata = () => {
-            video
-              .play()
-              .then(() => setCameraReady(true))
-              .catch(() => setCameraReady(true));
-          };
+          video.srcObject = chosenStream;
+          video.muted = true;
+          video.playsInline = true;
+          await video.play().catch(() => {});
+          setCameraReady(true);
         }
       } catch {
         if (!cancelled) {
           setCameraError(
-            "Webcam busy or blocked. Close other apps using the camera and click Allow."
+            "Webcam busy or blocked. Close other apps using the camera and allow permission."
           );
         }
       }
     }
 
-    startCamera();
+    initCamera();
 
     return () => {
       cancelled = true;
-      if (stream) {
-        stream.getTracks().forEach((track) => track.stop());
+      if (streamRef.current) {
+        streamRef.current.getTracks().forEach((track) => track.stop());
+        streamRef.current = null;
       }
     };
-  }, [isOpen]);
+  }, [isOpen, deviceIndex]);
 
   const handlePointerDown = (e: React.PointerEvent) => {
     dragRef.current = {
@@ -148,7 +185,7 @@ export function ArCameraOverlay({
       onPointerUp={handlePointerUp}
       onWheel={handleWheel}
     >
-      {/* Live Full-Screen Webcam Video */}
+      {/* Live Webcam Feed */}
       <video
         ref={videoRef}
         autoPlay
@@ -157,10 +194,7 @@ export function ArCameraOverlay({
         className="fixed inset-0 w-full h-full object-cover z-[4985]"
       />
 
-      {/* Subtle Dark Vignette for Contrast */}
-      <div className="fixed inset-0 bg-gradient-to-b from-black/35 via-transparent to-black/55 z-[4986] pointer-events-none" />
-
-      {/* Centered, Draggable 3D Dish with Realistic Contact Shadow & Table Anchor Ring */}
+      {/* Centered Draggable 3D Dish with Contact Shadow & Table Ring */}
       <div
         style={{
           transform: `translate3d(${offset.x}px, ${offset.y}px, 0) scale(${scale})`,
@@ -168,11 +202,9 @@ export function ArCameraOverlay({
         className="fixed inset-0 z-[4990] flex items-center justify-center pointer-events-none transition-transform duration-75"
       >
         <div className="relative w-[320px] h-[320px] sm:w-[400px] sm:h-[400px] flex items-center justify-center">
-          {/* Smart Table Anchor Ring & Realistic Ground Shadow */}
           <div className="absolute bottom-12 w-56 h-16 rounded-[100%] bg-black/55 blur-md pointer-events-none" />
           <div className="absolute bottom-11 w-64 h-20 rounded-[100%] border-2 border-amber-400/65 shadow-[0_0_25px_rgba(245,158,11,0.35)] pointer-events-none" />
 
-          {/* Transparent Google Model-Viewer */}
           <ModelViewerTag
             src={dish.model}
             alt={dish.name}
@@ -203,7 +235,7 @@ export function ArCameraOverlay({
             <div className="flex items-center gap-1.5">
               <Sparkles className="h-3.5 w-3.5 text-amber-400" />
               <span className="text-xs font-bold uppercase tracking-wider text-amber-300">
-                Smart Table AR {cameraReady ? "? Live" : ""}
+                Smart Table AR {cameraReady ? "| Live" : ""}
               </span>
             </div>
             <h2 className="text-sm sm:text-base font-extrabold text-white">{dish.name}</h2>
@@ -221,16 +253,31 @@ export function ArCameraOverlay({
           </div>
         </div>
 
-        <Button
-          variant="outline"
-          size="sm"
+        <div
           onPointerDown={(e) => e.stopPropagation()}
-          onClick={onClose}
-          className="pointer-events-auto rounded-xl border-white/15 bg-zinc-950/80 text-white hover:bg-zinc-900 backdrop-blur-xl gap-1.5"
+          className="pointer-events-auto flex items-center gap-2"
         >
-          <X className="h-4 w-4" />
-          Exit AR
-        </Button>
+          {devices.length > 1 && (
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => setDeviceIndex((i) => i + 1)}
+              className="rounded-xl border-white/15 bg-zinc-950/80 text-white hover:bg-zinc-900 backdrop-blur-xl gap-1.5"
+            >
+              <RefreshCw className="h-3.5 w-3.5 text-amber-400" />
+              Switch Cam
+            </Button>
+          )}
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={onClose}
+            className="rounded-xl border-white/15 bg-zinc-950/80 text-white hover:bg-zinc-900 backdrop-blur-xl gap-1.5"
+          >
+            <X className="h-4 w-4" />
+            Exit AR
+          </Button>
+        </div>
       </div>
 
       {/* Bottom Interactive Table Placement Controls */}
