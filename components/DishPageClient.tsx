@@ -158,6 +158,7 @@ export function DishPageClient({ id }: DishPageClientProps) {
         isOpen={isArOverlayOpen}
         dish={dish}
         onClose={() => setIsArOverlayOpen(false)}
+        onOrderDish={() => setIsOrderModalOpen(true)}
         onShowMarker={() => setIsMarkerModalOpen(true)}
       />
 
