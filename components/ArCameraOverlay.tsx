@@ -2,7 +2,7 @@
 
 import React, { useEffect, useRef, useState } from "react";
 import { Dish } from "@/lib/dishes";
-import { CameraOff, Eye, QrCode, Sparkles, X } from "lucide-react";
+import { ArrowDown, ArrowUp, CameraOff, Eye, Minus, Plus, QrCode, Sparkles, X } from "lucide-react";
 import { Button } from "./ui/button";
 
 interface ArCameraOverlayProps {
@@ -23,12 +23,15 @@ export function ArCameraOverlay({
   const [scriptsLoaded, setScriptsLoaded] = useState(false);
   const [markerlessDemo, setMarkerlessDemo] = useState(true);
   const [cameraError, setCameraError] = useState<string | null>(null);
+  const [dishScale, setDishScale] = useState(1.0);
+  const [dishY, setDishY] = useState(-0.15);
 
-  // Direct webcam feed so the live camera always renders full-screen behind the 3D dish
   useEffect(() => {
     if (!isOpen) return;
     let stream: MediaStream | null = null;
     setCameraError(null);
+    setDishScale(1.0);
+    setDishY(-0.15);
 
     if (typeof navigator !== "undefined" && navigator.mediaDevices?.getUserMedia) {
       navigator.mediaDevices
@@ -117,23 +120,25 @@ export function ArCameraOverlay({
     const dishEntityMarkup = markerlessDemo
       ? `
         <a-entity
-          id="arDishEntity"
-          gltf-model="${dish.model}"
-          position="0 -0.25 -2.2"
-          scale="${dish.arScale || "1.8 1.8 1.8"}"
-          rotation="20 0 0"
-          animation="property: rotation; to: 20 360 0; loop: true; dur: 14000; easing: linear"
-        ></a-entity>
+          id="arDishWrapper"
+          position="0 ${dishY} -2.5"
+          scale="${dishScale} ${dishScale} ${dishScale}"
+          rotation="22 0 0"
+          animation="property: rotation; to: 22 360 0; loop: true; dur: 16000; easing: linear"
+        >
+          <a-entity id="arDishEntity" gltf-model="${dish.model}"></a-entity>
+        </a-entity>
       `
       : `
         <a-marker preset="hiro" id="hiroMarker">
           <a-entity
-            id="arDishEntity"
-            gltf-model="${dish.model}"
+            id="arDishWrapper"
             position="${dish.position || "0 0.05 0"}"
-            scale="${dish.arScale || "2.2 2.2 2.2"}"
+            scale="${dishScale} ${dishScale} ${dishScale}"
             rotation="${dish.rotation || "0 0 0"}"
-          ></a-entity>
+          >
+            <a-entity id="arDishEntity" gltf-model="${dish.model}"></a-entity>
+          </a-entity>
         </a-marker>
       `;
 
@@ -156,11 +161,30 @@ export function ArCameraOverlay({
     `;
 
     setTimeout(() => {
-      const entity = document.getElementById("arDishEntity");
+      const entity = document.getElementById("arDishEntity") as any;
       if (entity) {
         entity.addEventListener("model-loaded", () => {
-          const mesh = (entity as any).getObject3D("mesh");
-          if (mesh) {
+          const mesh = entity.getObject3D("mesh");
+          const THREE = (window as any).THREE;
+          if (mesh && THREE) {
+            // Normalize bounding box so every 3D dish fits nicely like a real plate on the table
+            const box = new THREE.Box3().setFromObject(mesh);
+            const size = new THREE.Vector3();
+            const center = new THREE.Vector3();
+            box.getSize(size);
+            box.getCenter(center);
+
+            const maxDim = Math.max(size.x, size.y, size.z) || 1;
+            const targetSize = 0.85;
+            const normScale = targetSize / maxDim;
+
+            mesh.scale.setScalar(normScale);
+            mesh.position.set(
+              -center.x * normScale,
+              -box.min.y * normScale,
+              -center.z * normScale
+            );
+
             mesh.traverse((node: any) => {
               if (node.isMesh && node.material) {
                 if (Array.isArray(node.material)) {
@@ -183,11 +207,21 @@ export function ArCameraOverlay({
     }, 200);
   }, [isOpen, dish, scriptsLoaded, markerlessDemo]);
 
+  // Update position and scale live without reloading the 3D model
+  useEffect(() => {
+    const wrapper = document.getElementById("arDishWrapper");
+    if (wrapper) {
+      wrapper.setAttribute("scale", `${dishScale} ${dishScale} ${dishScale}`);
+      if (markerlessDemo) {
+        wrapper.setAttribute("position", `0 ${dishY} -2.5`);
+      }
+    }
+  }, [dishScale, dishY, markerlessDemo]);
+
   if (!isOpen || !dish) return null;
 
   return (
     <div className="fixed inset-0 z-[4980] bg-black">
-      {/* Live Webcam Feed */}
       <video
         ref={videoRef}
         autoPlay
@@ -196,13 +230,11 @@ export function ArCameraOverlay({
         className="fixed inset-0 w-full h-full object-cover z-[4985]"
       />
 
-      {/* Transparent 3D A-Frame Overlay */}
       <div ref={containerRef} className="fixed inset-0 z-[4990] pointer-events-none" />
 
-      {/* Bottom Controls */}
       <div className="fixed inset-0 z-[5000] p-4 sm:p-6 flex flex-col justify-end pointer-events-none">
-        <div className="pointer-events-auto max-w-lg mx-auto w-full mb-4 z-[5001] relative">
-          <div className="rounded-2xl border border-zinc-800 bg-zinc-950/90 p-5 shadow-2xl backdrop-blur-xl text-center flex flex-col items-center pointer-events-auto">
+        <div className="pointer-events-auto max-w-lg mx-auto w-full mb-3 z-[5001] relative">
+          <div className="rounded-2xl border border-zinc-800 bg-zinc-950/90 p-4 shadow-2xl backdrop-blur-xl text-center flex flex-col items-center pointer-events-auto">
             {cameraError ? (
               <div className="flex items-center justify-center gap-2 text-rose-400 mb-2 text-xs">
                 <CameraOff className="h-4 w-4 shrink-0" />
@@ -211,17 +243,55 @@ export function ArCameraOverlay({
             ) : (
               <div className="flex items-center justify-center gap-2 text-amber-300 mb-1">
                 <Sparkles className="h-4 w-4" />
-                <h3 className="font-semibold text-base text-white">
+                <h3 className="font-semibold text-sm text-white">
                   {markerlessDemo ? "Table AR Preview Active" : "Point camera at Hiro Marker"}
                 </h3>
               </div>
             )}
 
-            <p className="text-xs text-zinc-400 mb-4 max-w-sm">
+            <p className="text-[11px] text-zinc-400 mb-3 max-w-sm">
               {markerlessDemo
-                ? `Projecting ${dish.name} directly onto your live camera feed.`
+                ? `Projecting ${dish.name} onto your table feed. Adjust size or height below.`
                 : `Scan the Hiro marker on your dining table to anchor ${dish.name} in 3D.`}
             </p>
+
+            {/* Size & Height Adjustments for Table Placement */}
+            {markerlessDemo && (
+              <div className="flex items-center justify-center gap-2 mb-3">
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  onClick={() => setDishScale((s) => Math.max(0.4, +(s - 0.15).toFixed(2)))}
+                  className="h-7 px-2 text-xs bg-zinc-900 border border-zinc-700"
+                >
+                  <Minus className="h-3 w-3 mr-1" /> Smaller
+                </Button>
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  onClick={() => setDishScale((s) => Math.min(2.2, +(s + 0.15).toFixed(2)))}
+                  className="h-7 px-2 text-xs bg-zinc-900 border border-zinc-700"
+                >
+                  <Plus className="h-3 w-3 mr-1" /> Larger
+                </Button>
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  onClick={() => setDishY((y) => +(y + 0.1).toFixed(2))}
+                  className="h-7 px-2 text-xs bg-zinc-900 border border-zinc-700"
+                >
+                  <ArrowUp className="h-3 w-3 mr-1" /> Up
+                </Button>
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  onClick={() => setDishY((y) => +(y - 0.1).toFixed(2))}
+                  className="h-7 px-2 text-xs bg-zinc-900 border border-zinc-700"
+                >
+                  <ArrowDown className="h-3 w-3 mr-1" /> Down
+                </Button>
+              </div>
+            )}
 
             <div className="flex flex-wrap items-center justify-center gap-2 pointer-events-auto">
               <Button
