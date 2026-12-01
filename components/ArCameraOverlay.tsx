@@ -235,7 +235,7 @@ export function ArCameraOverlay({
             <div className="flex items-center gap-1.5">
               <Sparkles className="h-3.5 w-3.5 text-amber-400" />
               <span className="text-xs font-bold uppercase tracking-wider text-amber-300">
-                Smart Table AR {cameraReady ? "| Live" : ""}
+                Smart Table AR {cameraReady && devices[deviceIndex % Math.max(1, devices.length)]?.label ? `| ${devices[deviceIndex % devices.length].label.slice(0, 22)}` : cameraReady ? "| Live" : ""}
               </span>
             </div>
             <h2 className="text-sm sm:text-base font-extrabold text-white">{dish.name}</h2>
@@ -262,7 +262,7 @@ export function ArCameraOverlay({
               variant="outline"
               size="sm"
               onClick={() => setDeviceIndex((i) => i + 1)}
-              className="rounded-xl border-white/15 bg-zinc-950/80 text-white hover:bg-zinc-900 backdrop-blur-xl gap-1.5"
+              className="rounded-xl border-amber-400/50 bg-amber-500/20 text-amber-200 hover:bg-amber-500/30 backdrop-blur-xl gap-1.5"
             >
               <RefreshCw className="h-3.5 w-3.5 text-amber-400" />
               Switch Cam
