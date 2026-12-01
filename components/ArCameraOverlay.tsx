@@ -2,7 +2,7 @@
 
 import React, { useEffect, useRef, useState } from "react";
 import { Dish } from "@/lib/dishes";
-import { QrCode, Sparkles, X } from "lucide-react";
+import { Eye, QrCode, Sparkles, X } from "lucide-react";
 import { Button } from "./ui/button";
 
 interface ArCameraOverlayProps {
@@ -20,13 +20,13 @@ export function ArCameraOverlay({
 }: ArCameraOverlayProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const [scriptsLoaded, setScriptsLoaded] = useState(false);
+  const [markerlessDemo, setMarkerlessDemo] = useState(false);
 
   useEffect(() => {
     if (!isOpen || !dish) return;
 
     let isMounted = true;
 
-    // Helper to dynamically load external scripts needed for AR.js
     const loadScript = (src: string): Promise<void> => {
       return new Promise((resolve) => {
         if (document.querySelector(`script[src="${src}"]`)) {
@@ -42,7 +42,6 @@ export function ArCameraOverlay({
       });
     };
 
-    // Load A-Frame and AR.js
     Promise.all([
       loadScript("https://aframe.io/releases/1.4.2/aframe.min.js"),
       loadScript(
@@ -67,8 +66,6 @@ export function ArCameraOverlay({
       clearInterval(cleanupInterval);
       document.documentElement.classList.remove("ar-mode-active");
       document.body.classList.remove("ar-mode-active");
-      
-      // Completely strip inline style attributes injected by AR.js
       document.documentElement.removeAttribute("style");
       document.body.removeAttribute("style");
 
@@ -76,7 +73,6 @@ export function ArCameraOverlay({
         containerRef.current.innerHTML = "";
       }
 
-      // Stop camera streams and clean up video/canvas elements
       const videoElements = document.querySelectorAll("video, #arjs-video, .a-canvas, a-scene");
       videoElements.forEach((v: any) => {
         if (v.srcObject && typeof v.srcObject.getTracks === "function") {
@@ -96,16 +92,18 @@ export function ArCameraOverlay({
   useEffect(() => {
     if (!isOpen || !dish || !scriptsLoaded || !containerRef.current) return;
 
-    containerRef.current.innerHTML = `
-      <a-scene embedded background="transparent: true" arjs="sourceType: webcam; debugUIEnabled: false; trackingMethod: best;" vr-mode-ui="enabled: false" renderer="logarithmicDepthBuffer: true; colorManagement: true; antialias: true;">
-        <!-- High-Intensity 360 Light Rig -->
-        <a-light type="ambient" color="#ffffff" intensity="4.0"></a-light>
-        <a-light type="directional" color="#ffffff" intensity="2.5" position="2 6 3"></a-light>
-        <a-light type="directional" color="#ffffff" intensity="2.5" position="-2 6 -3"></a-light>
-        <a-light type="directional" color="#ffffff" intensity="2.0" position="0 -5 0"></a-light>
-        <a-light type="directional" color="#ffffff" intensity="2.0" position="5 0 0"></a-light>
-        <a-light type="directional" color="#ffffff" intensity="2.0" position="-5 0 0"></a-light>
-
+    const dishEntityMarkup = markerlessDemo
+      ? `
+        <a-entity
+          id="arDishEntity"
+          gltf-model="${dish.model}"
+          position="0 -0.45 -2.2"
+          scale="${dish.arScale || "1.6 1.6 1.6"}"
+          rotation="18 0 0"
+          animation="property: rotation; to: 18 360 0; loop: true; dur: 14000; easing: linear"
+        ></a-entity>
+      `
+      : `
         <a-marker preset="hiro" id="hiroMarker">
           <a-entity
             id="arDishEntity"
@@ -115,6 +113,15 @@ export function ArCameraOverlay({
             rotation="${dish.rotation || "0 0 0"}"
           ></a-entity>
         </a-marker>
+      `;
+
+    containerRef.current.innerHTML = `
+      <a-scene embedded background="transparent: true" arjs="sourceType: webcam; debugUIEnabled: false; trackingMethod: best;" vr-mode-ui="enabled: false" renderer="logarithmicDepthBuffer: true; colorManagement: true; antialias: true;">
+        <a-light type="ambient" color="#ffffff" intensity="4.0"></a-light>
+        <a-light type="directional" color="#ffffff" intensity="2.5" position="2 6 3"></a-light>
+        <a-light type="directional" color="#ffffff" intensity="2.5" position="-2 6 -3"></a-light>
+        <a-light type="directional" color="#ffffff" intensity="2.0" position="0 -5 0"></a-light>
+        ${dishEntityMarkup}
         <a-entity camera></a-entity>
       </a-scene>
     `;
@@ -127,7 +134,6 @@ export function ArCameraOverlay({
           if (mesh) {
             mesh.traverse((node: any) => {
               if (node.isMesh && node.material) {
-                // Ensure materials absorb full lighting and don't render black
                 if (Array.isArray(node.material)) {
                   node.material.forEach((m: any) => {
                     m.roughness = 0.6;
@@ -146,32 +152,43 @@ export function ArCameraOverlay({
       }
       window.dispatchEvent(new Event("resize"));
     }, 200);
-  }, [isOpen, dish, scriptsLoaded]);
+  }, [isOpen, dish, scriptsLoaded, markerlessDemo]);
 
   if (!isOpen || !dish) return null;
 
   return (
     <div className="ar-overlay pointer-events-none">
-      {/* AR Scene Canvas Container */}
       <div ref={containerRef} className="ar-scene-container pointer-events-none" />
 
-      {/* UI Overlay on top */}
       <div className="fixed inset-0 z-[5000] p-4 sm:p-6 flex flex-col justify-end pointer-events-none">
-        {/* Bottom Instructions Card */}
-        <div className="pointer-events-auto max-w-md mx-auto w-full mb-4 z-[5001] relative">
+        <div className="pointer-events-auto max-w-lg mx-auto w-full mb-4 z-[5001] relative">
           <div className="rounded-2xl border border-zinc-800 bg-zinc-950/95 p-5 shadow-2xl backdrop-blur-xl text-center flex flex-col items-center pointer-events-auto">
-            <div className="flex items-center justify-center gap-2 text-zinc-300 mb-1">
+            <div className="flex items-center justify-center gap-2 text-amber-300 mb-1">
               <Sparkles className="h-4 w-4" />
               <h3 className="font-semibold text-base text-white">
-                Point camera at Hiro Marker
+                {markerlessDemo ? "Table AR Preview Active" : "Point camera at Hiro Marker"}
               </h3>
             </div>
-            <p className="text-xs text-zinc-400 mb-4 max-w-xs">
-              Scan the Hiro marker on your dining table to render{" "}
-              <strong className="text-white font-medium">{dish.name}</strong> in 3D.
+            <p className="text-xs text-zinc-400 mb-4 max-w-sm">
+              {markerlessDemo
+                ? `Projecting ${dish.name} directly onto your live camera feed without a marker.`
+                : `Scan the Hiro marker on your dining table to anchor ${dish.name} in 3D, or switch to Table Preview.`}
             </p>
 
-            <div className="flex items-center justify-center gap-2.5 pointer-events-auto">
+            <div className="flex flex-wrap items-center justify-center gap-2 pointer-events-auto">
+              <Button
+                variant="default"
+                size="sm"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setMarkerlessDemo((prev) => !prev);
+                }}
+                className="gap-1.5 text-xs bg-amber-500 text-zinc-950 hover:bg-amber-400 font-semibold cursor-pointer pointer-events-auto relative z-[5002]"
+              >
+                <Eye className="h-3.5 w-3.5" />
+                {markerlessDemo ? "Use Hiro Marker" : "Place on Table (No Marker)"}
+              </Button>
+
               <Button
                 variant="secondary"
                 size="sm"
@@ -179,10 +196,10 @@ export function ArCameraOverlay({
                   e.stopPropagation();
                   onShowMarker();
                 }}
-                className="gap-2 text-xs border-zinc-700 bg-zinc-900 hover:bg-zinc-800 cursor-pointer pointer-events-auto relative z-[5002]"
+                className="gap-1.5 text-xs border-zinc-700 bg-zinc-900 hover:bg-zinc-800 cursor-pointer pointer-events-auto relative z-[5002]"
               >
                 <QrCode className="h-3.5 w-3.5 text-zinc-300" />
-                View / Print Hiro Marker
+                Hiro Marker
               </Button>
 
               <Button
