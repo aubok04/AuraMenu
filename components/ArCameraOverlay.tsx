@@ -2,7 +2,7 @@
 
 import React, { useEffect, useRef, useState } from "react";
 import { Dish } from "@/lib/dishes";
-import { Eye, QrCode, Sparkles, X } from "lucide-react";
+import { CameraOff, Eye, QrCode, Sparkles, X } from "lucide-react";
 import { Button } from "./ui/button";
 
 interface ArCameraOverlayProps {
@@ -19,12 +19,48 @@ export function ArCameraOverlay({
   onShowMarker,
 }: ArCameraOverlayProps) {
   const containerRef = useRef<HTMLDivElement>(null);
+  const videoRef = useRef<HTMLVideoElement>(null);
   const [scriptsLoaded, setScriptsLoaded] = useState(false);
-  const [markerlessDemo, setMarkerlessDemo] = useState(false);
+  const [markerlessDemo, setMarkerlessDemo] = useState(true);
+  const [cameraError, setCameraError] = useState<string | null>(null);
+
+  // Direct webcam feed so the live camera always renders full-screen behind the 3D dish
+  useEffect(() => {
+    if (!isOpen) return;
+    let stream: MediaStream | null = null;
+    setCameraError(null);
+
+    if (typeof navigator !== "undefined" && navigator.mediaDevices?.getUserMedia) {
+      navigator.mediaDevices
+        .getUserMedia({
+          video: { facingMode: "environment" },
+          audio: false,
+        })
+        .then((mediaStream) => {
+          stream = mediaStream;
+          if (videoRef.current) {
+            videoRef.current.srcObject = mediaStream;
+            videoRef.current.play().catch(() => {});
+          }
+        })
+        .catch(() => {
+          setCameraError(
+            "Camera access blocked or no webcam detected. Allow camera permission in your browser bar."
+          );
+        });
+    } else {
+      setCameraError("Camera API unavailable in this browser.");
+    }
+
+    return () => {
+      if (stream) {
+        stream.getTracks().forEach((track) => track.stop());
+      }
+    };
+  }, [isOpen]);
 
   useEffect(() => {
     if (!isOpen || !dish) return;
-
     let isMounted = true;
 
     const loadScript = (src: string): Promise<void> => {
@@ -54,16 +90,8 @@ export function ArCameraOverlay({
     document.documentElement.classList.add("ar-mode-active");
     document.body.classList.add("ar-mode-active");
 
-    const cleanupInterval = setInterval(() => {
-      if (!document.body.classList.contains("ar-mode-active")) {
-        document.body.removeAttribute("style");
-        document.documentElement.removeAttribute("style");
-      }
-    }, 100);
-
     return () => {
       isMounted = false;
-      clearInterval(cleanupInterval);
       document.documentElement.classList.remove("ar-mode-active");
       document.body.classList.remove("ar-mode-active");
       document.documentElement.removeAttribute("style");
@@ -73,19 +101,13 @@ export function ArCameraOverlay({
         containerRef.current.innerHTML = "";
       }
 
-      const videoElements = document.querySelectorAll("video, #arjs-video, .a-canvas, a-scene");
-      videoElements.forEach((v: any) => {
+      const arElements = document.querySelectorAll("#arjs-video, .a-canvas, a-scene");
+      arElements.forEach((v: any) => {
         if (v.srcObject && typeof v.srcObject.getTracks === "function") {
           v.srcObject.getTracks().forEach((track: any) => track.stop());
         }
-        if (v.parentNode) {
-          v.parentNode.removeChild(v);
-        } else if (typeof v.remove === "function") {
-          v.remove();
-        }
+        if (v.parentNode) v.parentNode.removeChild(v);
       });
-
-      window.dispatchEvent(new Event("resize"));
     };
   }, [isOpen, dish]);
 
@@ -97,10 +119,10 @@ export function ArCameraOverlay({
         <a-entity
           id="arDishEntity"
           gltf-model="${dish.model}"
-          position="0 -0.45 -2.2"
-          scale="${dish.arScale || "1.6 1.6 1.6"}"
-          rotation="18 0 0"
-          animation="property: rotation; to: 18 360 0; loop: true; dur: 14000; easing: linear"
+          position="0 -0.25 -2.2"
+          scale="${dish.arScale || "1.8 1.8 1.8"}"
+          rotation="20 0 0"
+          animation="property: rotation; to: 20 360 0; loop: true; dur: 14000; easing: linear"
         ></a-entity>
       `
       : `
@@ -116,7 +138,14 @@ export function ArCameraOverlay({
       `;
 
     containerRef.current.innerHTML = `
-      <a-scene embedded background="transparent: true" arjs="sourceType: webcam; debugUIEnabled: false; trackingMethod: best;" vr-mode-ui="enabled: false" renderer="logarithmicDepthBuffer: true; colorManagement: true; antialias: true;">
+      <a-scene
+        embedded
+        background="transparent: true"
+        ${markerlessDemo ? "" : 'arjs="sourceType: webcam; debugUIEnabled: false; trackingMethod: best;"'}
+        vr-mode-ui="enabled: false"
+        renderer="alpha: true; logarithmicDepthBuffer: true; colorManagement: true; antialias: true;"
+        style="position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 4990; pointer-events: none;"
+      >
         <a-light type="ambient" color="#ffffff" intensity="4.0"></a-light>
         <a-light type="directional" color="#ffffff" intensity="2.5" position="2 6 3"></a-light>
         <a-light type="directional" color="#ffffff" intensity="2.5" position="-2 6 -3"></a-light>
@@ -157,22 +186,41 @@ export function ArCameraOverlay({
   if (!isOpen || !dish) return null;
 
   return (
-    <div className="ar-overlay pointer-events-none">
-      <div ref={containerRef} className="ar-scene-container pointer-events-none" />
+    <div className="fixed inset-0 z-[4980] bg-black">
+      {/* Live Webcam Feed */}
+      <video
+        ref={videoRef}
+        autoPlay
+        playsInline
+        muted
+        className="fixed inset-0 w-full h-full object-cover z-[4985]"
+      />
 
+      {/* Transparent 3D A-Frame Overlay */}
+      <div ref={containerRef} className="fixed inset-0 z-[4990] pointer-events-none" />
+
+      {/* Bottom Controls */}
       <div className="fixed inset-0 z-[5000] p-4 sm:p-6 flex flex-col justify-end pointer-events-none">
         <div className="pointer-events-auto max-w-lg mx-auto w-full mb-4 z-[5001] relative">
-          <div className="rounded-2xl border border-zinc-800 bg-zinc-950/95 p-5 shadow-2xl backdrop-blur-xl text-center flex flex-col items-center pointer-events-auto">
-            <div className="flex items-center justify-center gap-2 text-amber-300 mb-1">
-              <Sparkles className="h-4 w-4" />
-              <h3 className="font-semibold text-base text-white">
-                {markerlessDemo ? "Table AR Preview Active" : "Point camera at Hiro Marker"}
-              </h3>
-            </div>
+          <div className="rounded-2xl border border-zinc-800 bg-zinc-950/90 p-5 shadow-2xl backdrop-blur-xl text-center flex flex-col items-center pointer-events-auto">
+            {cameraError ? (
+              <div className="flex items-center justify-center gap-2 text-rose-400 mb-2 text-xs">
+                <CameraOff className="h-4 w-4 shrink-0" />
+                <span>{cameraError}</span>
+              </div>
+            ) : (
+              <div className="flex items-center justify-center gap-2 text-amber-300 mb-1">
+                <Sparkles className="h-4 w-4" />
+                <h3 className="font-semibold text-base text-white">
+                  {markerlessDemo ? "Table AR Preview Active" : "Point camera at Hiro Marker"}
+                </h3>
+              </div>
+            )}
+
             <p className="text-xs text-zinc-400 mb-4 max-w-sm">
               {markerlessDemo
-                ? `Projecting ${dish.name} directly onto your live camera feed without a marker.`
-                : `Scan the Hiro marker on your dining table to anchor ${dish.name} in 3D, or switch to Table Preview.`}
+                ? `Projecting ${dish.name} directly onto your live camera feed.`
+                : `Scan the Hiro marker on your dining table to anchor ${dish.name} in 3D.`}
             </p>
 
             <div className="flex flex-wrap items-center justify-center gap-2 pointer-events-auto">
